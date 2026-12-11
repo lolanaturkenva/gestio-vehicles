@@ -2996,6 +2996,9 @@ function openHistEntryModal(vNum, sede, s, dt) {
 // · De esta semana: una fila por avería, con sugerencias del «Listado averías» y comentario.
 const _avA = { add:{}, edit:{} };
 function avNorm(t){ return avLimpia(t).toLowerCase().replace(/\s+/g,' ').trim(); }
+// Para buscar sin acentos (la ñ y la ç se mantienen como letras distintas)
+const AV_AC={'á':'a','à':'a','â':'a','ä':'a','é':'e','è':'e','ê':'e','ë':'e','í':'i','ì':'i','î':'i','ï':'i','ó':'o','ò':'o','ô':'o','ö':'o','ú':'u','ù':'u','û':'u','ü':'u'};
+function avSinAc(t){ return String(t||'').toLowerCase().replace(/[áàâäéèêëíìîïóòôöúùûü]/g, c=>AV_AC[c]); }
 function avSan(t){ return String(t||'').replace(/\[/g,'(').replace(/\]/g,')').replace(/[\r\n]+/g,' ').trim(); }
 function avCtx(p){
   if(p==='add') return { v: parsePuerta(document.getElementById('add-vehiculo').value), sede: String(addSede||'').toUpperCase(),
@@ -3036,7 +3039,8 @@ function avSugerencias(st, q){
   } else {
     lista = []; st.cuentas.forEach((o,k)=>lista.push({txt:o.txt, s:true, k, n:o.n})); // sin listado: todo el histórico
   }
-  const coincide = x => !q || (x.k!==q && q.split(' ').every(w=>x.k.includes(w)));
+  const qa = avSinAc(q);
+  const coincide = x => !q || (x.k!==q && qa.split(' ').every(w=>avSinAc(x.k).includes(w)));
   const ord = (a,b)=>b.n-a.n;
   let r = lista.filter(x=>x.s && coincide(x)).sort(ord);
   if(!r.length && q.length>=2) r = lista.filter(x=>!x.s && coincide(x)).sort(ord);
@@ -3247,7 +3251,7 @@ function renderAveriasLista(){
   const filas = _aveDraft.map((a,i)=>({a,i})).filter(({a})=>{
     if(ver==='si' && !a.s) return false;
     if(ver==='no' && a.s) return false;
-    return !q || q.split(' ').every(w=>avNorm(a.t).includes(w) || avNorm(a.o).includes(w));
+    return !q || avSinAc(q).split(' ').every(w=>avSinAc(avNorm(a.t)).includes(w) || avSinAc(avNorm(a.o)).includes(w));
   });
   const MAX=300;
   const tb=document.getElementById('ave-tbody');
