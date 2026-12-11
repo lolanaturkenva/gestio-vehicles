@@ -983,6 +983,23 @@ body.dark .sede-picker-box{background:var(--bg2);}
 </div>
 
 <!-- MODAL: Listado de averías (pestaña 'averias' del Sheets) -->
+<!-- MODAL: Destinatarios del informe para Petit (pestaña 'destinatarios' del Sheets) -->
+<div class="modal-backdrop" id="modal-dest">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header"><div class="modal-title" id="dest-title">Destinatarios del informe</div><button class="modal-close" onclick="closeModal('modal-dest')">✕</button></div>
+    <div style="padding:12px 14px 0 14px;">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px;">Una dirección por línea. Puedes poner el nombre delante, por ejemplo: Miquel Pujol &lt;mpujol@floraferlito.com&gt;. Los cambios los ven todos los usuarios.</div>
+      <div id="dest-aviso" style="display:none;font-size:12px;padding:8px 10px;margin-bottom:8px;border:1px solid #F5D070;background:#FFFBF0;border-radius:var(--radius-sm);color:#7a5b00;"></div>
+      <label style="display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:4px;">Para</label>
+      <textarea id="dest-para" rows="3" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;font-family:inherit;"></textarea>
+      <label style="display:block;font-size:12px;font-weight:700;color:var(--text2);margin:10px 0 4px 0;">CC</label>
+      <textarea id="dest-cc" rows="7" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;font-family:inherit;"></textarea>
+      <div id="dest-err" style="font-size:12px;color:#C0392B;min-height:16px;margin-top:4px;"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-outline" onclick="closeModal('modal-dest')">Cancelar</button><button class="btn btn-primary" id="dest-save" onclick="saveDestinatarios()">Guardar</button></div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="modal-averias">
   <div class="modal modal-lg" style="max-width:860px;">
     <div class="modal-header"><div class="modal-title">Listado de averías</div><button class="modal-close" onclick="cancelAveriasLista()">✕</button></div>
@@ -1672,6 +1689,7 @@ function applyReadonly() {
     button[onclick*="openIncidentModal"],
     button[onclick*="openPropiosModal"],
     button[onclick*="openAveriasLista"],
+    button[onclick*="openDestinatarios"],
     button[onclick*="nuevaIncDesdeRegistro"],
     button[onclick*="resolveIncDesdeSemana"],
     button[onclick*="openEditInc"],
@@ -1803,6 +1821,10 @@ function applyDriveData(data) {
   // Listado de averías — igual: el Sheets manda salvo cambios de esta sesión sin subir
   if(Array.isArray(data.averias) && !_averiasDirty) {
     aplicarAverias(data.averias);
+  }
+  // Destinatarios del informe para Petit — igual: el Sheets manda salvo cambios sin subir
+  if(data.destinatarios && typeof data.destinatarios === 'object' && !_destDirty) {
+    aplicarDestinatarios(data.destinatarios);
   }
   // Listas antiguas de propios: solo se usan si el servidor todavía no manda 'vehiculos'
   if(Array.isArray(data.propios)) {
@@ -1938,6 +1960,7 @@ function saveToSheets() {
   const payload = { bcn: bcnFull, mad: madFull, inc: incidencias };
   if(_vehiculosDirty && VEHICULOS) payload.vehiculos = VEHICULOS;
   if(_averiasDirty && Array.isArray(AVERIAS_LIST)) payload.averias = AVERIAS_LIST;
+  if(_destDirty && DESTINATARIOS) payload.destinatarios = DESTINATARIOS;
 
   setSyncStatus('saving');
   _saveInFlight = true;
@@ -1958,6 +1981,7 @@ function saveToSheets() {
         _saveRetryCount = 0;
         _vehiculosDirty = false;
         _averiasDirty = false;
+        _destDirty = false;
         _saveDirty = false;
         setSyncStatus('ok');
       } else {
@@ -4368,6 +4392,64 @@ function computeRecurringSince(vNum, avLine, currentWeek, sedeCode) {
   return earliest;
 }
 
+// ══ DESTINATARIOS DEL INFORME PARA PETIT (pestaña 'destinatarios' del Sheets) ══
+// { BCN:{para:[...], cc:[...]}, MAD:{...} } — una dirección por elemento, en el orden en que salen
+var DEST_INICIAL = {
+  BCN: { para: ["'231.GRANOLLERS Taller' <taller.granollers@petitforestier.es>"],
+         cc:   ['Miquel Pujol <mpujol@floraferlito.com>', "'Mireia TORRAS' <mtorras@petitforestier.es>",
+                "'Marta Maria PEREZ' <mmperez@petitforestier.es>", "'Moises CARRASCO' <mcarrasco@petitforestier.es>"] },
+  MAD: { para: ['056.MADRID Taller <taller.madrid@petitforestier.es>'],
+         cc:   ['Miquel Pujol <mpujol@floraferlito.com>', 'madrid@petitforestier.es', 'Carlos GARCÍA <cgarcia@petitforestier.es>',
+                'Mónica BERMEJO <mbermejo@petitforestier.es>', 'Pablo PASAMONTES ARMENTEROS <ppasamontesarmenteros@petitforestier.es>'] }
+};
+var DESTINATARIOS = null;     // null = el servidor todavía no los manda (falta el Code.gs nuevo)
+var _destDirty = false;       // true solo si se han editado en esta sesión
+var _destSede = 'BCN';
+try { const _dl = JSON.parse(localStorage.getItem('nk_dest')||'null'); if(_dl && _dl.BCN && _dl.MAD) DESTINATARIOS=_dl; } catch(e){}
+function destLimpia(list){ return (Array.isArray(list)?list:[]).map(x=>String(x||'').trim()).filter(Boolean); }
+function aplicarDestinatarios(d){
+  const out = {};
+  ['BCN','MAD'].forEach(sd=>{ const o=(d&&d[sd])||{}; out[sd]={para:destLimpia(o.para), cc:destLimpia(o.cc)}; });
+  DESTINATARIOS = out;
+  try { localStorage.setItem('nk_dest', JSON.stringify(out)); } catch(e){}
+}
+function destEsc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function destLinea(sede, campo){
+  const d = (DESTINATARIOS || DEST_INICIAL)[sede] || {para:[],cc:[]};
+  return (d[campo]||[]).map(destEsc).join('; ');
+}
+function openDestinatarios(sede){
+  _destSede = sede==='MAD' ? 'MAD' : 'BCN';
+  const d = (DESTINATARIOS || DEST_INICIAL)[_destSede];
+  document.getElementById('dest-title').textContent = 'Destinatarios del informe — ' + (_destSede==='BCN'?'BARCELONA':'MADRID');
+  document.getElementById('dest-para').value = (d.para||[]).join('\n');
+  document.getElementById('dest-cc').value = (d.cc||[]).join('\n');
+  document.getElementById('dest-err').textContent = '';
+  const aviso = document.getElementById('dest-aviso');
+  const btn = document.getElementById('dest-save');
+  if(!DESTINATARIOS){
+    aviso.textContent = 'Todavía no se pueden guardar: falta subir el Code.gs nuevo (pestaña «destinatarios»).';
+    aviso.style.display=''; btn.disabled = true;
+  } else { aviso.style.display='none'; btn.disabled = false; }
+  document.getElementById('modal-dest').classList.add('open');
+}
+function saveDestinatarios(){
+  if(!DESTINATARIOS){ closeModal('modal-dest'); return; }
+  const lineas = id => document.getElementById(id).value.split(/\r?\n|;/).map(x=>x.trim()).filter(Boolean);
+  const para = lineas('dest-para'), cc = lineas('dest-cc');
+  const err = document.getElementById('dest-err');
+  if(!para.length){ err.textContent = 'Pon al menos una dirección en «Para».'; return; }
+  const malas = para.concat(cc).filter(x=>!/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/.test(x));
+  if(malas.length){ err.textContent = 'Estas líneas no tienen una dirección de correo válida: ' + malas.join(' · '); return; }
+  const nuevo = JSON.parse(JSON.stringify(DESTINATARIOS));
+  nuevo[_destSede] = {para, cc};
+  aplicarDestinatarios(nuevo);
+  _destDirty = true;
+  saveToSheets();
+  closeModal('modal-dest');
+  try { renderInforme(); } catch(e) { console.warn('Informe', e); }
+}
+
 function renderInforme() {
   const sel = document.getElementById('inf-week-sel');
   if(sel && sel.options.length === 0) buildInformeWeekSel();
@@ -4394,14 +4476,10 @@ function renderInforme() {
 
   let h = '<div class="inf-wrap">';
 
-  // Destinatarios según sede
-  if(sede === 'BCN') {
-    h += `<p style="font-size:11px;color:#555;margin-bottom:2px;"><strong>Para:</strong> '231.GRANOLLERS Taller' &lt;taller.granollers@petitforestier.es&gt;</p>`;
-    h += `<p style="font-size:11px;color:#555;margin-bottom:12px;"><strong>CC:</strong> Miquel Pujol &lt;mpujol@floraferlito.com&gt;; 'Mireia TORRAS' &lt;mtorras@petitforestier.es&gt;; 'Marta Maria PEREZ' &lt;mmperez@petitforestier.es&gt;; 'Moises CARRASCO' &lt;mcarrasco@petitforestier.es&gt;</p>`;
-  } else {
-    h += `<p style="font-size:11px;color:#555;margin-bottom:2px;"><strong>Para:</strong> 056.MADRID Taller &lt;taller.madrid@petitforestier.es&gt;</p>`;
-    h += `<p style="font-size:11px;color:#555;margin-bottom:12px;"><strong>CC:</strong> Miquel Pujol &lt;mpujol@floraferlito.com&gt;; madrid@petitforestier.es; Carlos GARCÍA &lt;cgarcia@petitforestier.es&gt;; Mónica BERMEJO &lt;mbermejo@petitforestier.es&gt;; Pablo PASAMONTES ARMENTEROS &lt;ppasamontesarmenteros@petitforestier.es&gt;</p>`;
-  }
+  // Destinatarios según sede (se editan con el botón «Editar destinatarios»)
+  h += `<p style="font-size:11px;color:#555;margin-bottom:2px;"><strong>Para:</strong> ${destLinea(sede,'para')}</p>`;
+  h += `<p style="font-size:11px;color:#555;margin-bottom:4px;"><strong>CC:</strong> ${destLinea(sede,'cc')}</p>`;
+  h += `<div class="inf-dest-btn" style="margin-bottom:12px;"><button class="btn btn-outline" onclick="openDestinatarios('${sede}')" style="padding:3px 10px;font-size:11px;">✎ Editar destinatarios</button></div>`;
 
   h += `<p style="font-size:15px;font-weight:bold;margin-bottom:4px;">INFORME DE AVERÍAS ${sedeLabel} — SEMANA ${week}</p>`;
   h += `<p style="font-size:12px;color:#888;margin-bottom:16px;">${dateStr}</p>`;
@@ -4500,14 +4578,9 @@ function copyInforme() {
 
   let e = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#1a1a1a;line-height:1.6;max-width:700px;background-color:#ffffff;">';
 
-  // Destinatarios según sede
-  if(sede === 'BCN') {
-    e += `<p style="font-size:11px;color:#555;margin:0 0 2px 0;"><strong>Para:</strong> '231.GRANOLLERS Taller' &lt;taller.granollers@petitforestier.es&gt;</p>`;
-    e += `<p style="font-size:11px;color:#555;margin:0 0 14px 0;"><strong>CC:</strong> Miquel Pujol &lt;mpujol@floraferlito.com&gt;; 'Mireia TORRAS' &lt;mtorras@petitforestier.es&gt;; 'Marta Maria PEREZ' &lt;mmperez@petitforestier.es&gt;; 'Moises CARRASCO' &lt;mcarrasco@petitforestier.es&gt;</p>`;
-  } else {
-    e += `<p style="font-size:11px;color:#555;margin:0 0 2px 0;"><strong>Para:</strong> 056.MADRID Taller &lt;taller.madrid@petitforestier.es&gt;</p>`;
-    e += `<p style="font-size:11px;color:#555;margin:0 0 14px 0;"><strong>CC:</strong> Miquel Pujol &lt;mpujol@floraferlito.com&gt;; madrid@petitforestier.es; Carlos GARCÍA &lt;cgarcia@petitforestier.es&gt;; Mónica BERMEJO &lt;mbermejo@petitforestier.es&gt;; Pablo PASAMONTES ARMENTEROS &lt;ppasamontesarmenteros@petitforestier.es&gt;</p>`;
-  }
+  // Destinatarios según sede (los mismos que se ven en el informe)
+  e += `<p style="font-size:11px;color:#555;margin:0 0 2px 0;"><strong>Para:</strong> ${destLinea(sede,'para')}</p>`;
+  e += `<p style="font-size:11px;color:#555;margin:0 0 14px 0;"><strong>CC:</strong> ${destLinea(sede,'cc')}</p>`;
 
   e += `<p style="font-size:15px;font-weight:bold;margin:0 0 2px 0;">INFORME DE AVERÍAS ${sedeLabel} — SEMANA ${week}</p>`;
   e += `<p style="font-size:12px;color:#888;margin:0 0 14px 0;">${dateStr}</p>`;
@@ -4601,7 +4674,7 @@ function copyInforme() {
   }
 
   e += '</div>';
-  const plain = (document.getElementById('informe-output')||{}).innerText || '';
+  const plain = ((document.getElementById('informe-output')||{}).innerText || '').replace(/\n?✎ Editar destinatarios\n?/g, '\n');
 
   function doExecCopy(h2) {
     const temp = document.createElement('div');
@@ -4651,6 +4724,7 @@ function printInforme() {
 
   const clone = out.cloneNode(true);
   inlineStyles(out, clone);
+  clone.querySelectorAll('.inf-dest-btn').forEach(el => el.remove());
 
   const css = '* { box-sizing: border-box; } body { font-family: Segoe UI, Arial, sans-serif; margin: 0; padding: 20px 24px; background: #fff; color: #1a1a1a; font-size: 13px; line-height: 1.6; } @media print { @page { size: portrait; margin: 1.5cm; } body { padding: 0; } }';
 
