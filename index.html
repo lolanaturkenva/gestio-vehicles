@@ -951,12 +951,15 @@ body.dark .sede-picker-box{background:var(--bg2);}
       <button class="modal-close" onclick="cancelPropios()">✕</button>
     </div>
     <div style="padding:12px 14px 0 14px;">
-      <div style="font-size:12px;color:var(--text3);margin-bottom:10px;" data-i18n="propIntro">Marca los vehículos propios. Salen en azul en las tablas y son los que propone el registro semanal.</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:10px;" data-i18n="propIntro">Indica el tipo de cada vehículo. Petit propio sale en azul y Propio en naranja; los dos los propone el registro semanal. Los Propio no salen en el informe para Petit.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <input type="text" id="prop-search" oninput="renderPropiosList()" placeholder="Buscar puerta o matrícula…" data-i18n-placeholder="propBuscar" style="flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;">
         <select id="prop-filter" onchange="renderPropiosList()" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;">
           <option value="" data-i18n="propTodos">Todos</option>
-          <option value="propios" data-i18n="propSoloPropios">Solo propios</option>
+          <option value="propios" data-i18n="propSoloPropios">Petit propio + Propio</option>
+          <option value="petitpropio">Solo Petit propio</option>
+          <option value="propio">Solo Propio</option>
+          <option value="petit">Solo Petit</option>
           <option value="BCN">Barcelona</option>
           <option value="MAD">Madrid</option>
         </select>
@@ -1097,7 +1100,7 @@ const TRANSLATIONS = {
     filterSearch:'Cercar vehicle, matrícula, xofer…',
     // Table headers
     thPuerta:'Porta', thMatricula:'Matr.', thChofer:'Xofer', thKm:'Km.',
-    btnVehiculos:'Vehicles propis', propTitle:'Vehicles propis', propIntro:'Marca els vehicles propis. Surten en blau a les taules i són els que proposa el registre setmanal.', propBuscar:'Cercar puerta o matrícula…', propTodos:'Tots', propSoloPropios:'Només propis', propSelecc:'seleccionats', propGuardar:'Desar', propSinPuerta:'Puerta no numèrica — no es pot marcar', propSinResultados:'Cap vehicle coincideix amb la cerca.',
+    btnVehiculos:'Vehicles propis', propTitle:'Vehicles propis', propIntro:'Indica el tipus de cada vehicle. Petit propi surt en blau i Propi en taronja; tots dos els proposa el registre setmanal. Els Propi no surten a l\'informe per a Petit.', propBuscar:'Cercar puerta o matrícula…', propTodos:'Tots', propSoloPropios:'Petit propi + Propi', propSelecc:'seleccionats', propGuardar:'Desar', propSinPuerta:'Puerta no numèrica — no es pot marcar', propSinResultados:'Cap vehicle coincideix amb la cerca.',
     thLlegada:'Arribada a base', thAverias:'Averies / Incidències', thSeguimiento:'Seguiment', thRepPF:'Rep. Petit Forestier',
     thSede:'Seu', thUltChofer:'Últim xofer', thUltUso:'Últim ús', thKmAct:'Km actuals',
     thEstado:'Estat', thAverHist:'Averies hist.', thSemana:'Sem.', thFecha:'Data',
@@ -1244,7 +1247,7 @@ const TRANSLATIONS = {
     filterSinDatos:'Sin datos', filterOk:'Sin averías',
     filterSearch:'Buscar vehículo, matrícula, chofer…',
     thPuerta:'Puerta', thMatricula:'Matr.', thChofer:'Chofer', thKm:'Km.',
-    btnVehiculos:'Vehículos propios', propTitle:'Vehículos propios', propIntro:'Marca los vehículos propios. Salen en azul en las tablas y son los que propone el registro semanal.', propBuscar:'Buscar puerta o matrícula…', propTodos:'Todos', propSoloPropios:'Solo propios', propSelecc:'seleccionados', propGuardar:'Guardar', propSinPuerta:'Puerta no numérica — no se puede marcar', propSinResultados:'Ningún vehículo coincide con la búsqueda.',
+    btnVehiculos:'Vehículos propios', propTitle:'Vehículos propios', propIntro:'Indica el tipo de cada vehículo. Petit propio sale en azul y Propio en naranja; los dos los propone el registro semanal. Los Propio no salen en el informe para Petit.', propBuscar:'Buscar puerta o matrícula…', propTodos:'Todos', propSoloPropios:'Petit propio + Propio', propSelecc:'seleccionados', propGuardar:'Guardar', propSinPuerta:'Puerta no numérica — no se puede marcar', propSinResultados:'Ningún vehículo coincide con la búsqueda.',
     thLlegada:'Llegada a base', thAverias:'Averías / Incidencias', thSeguimiento:'Seguimiento', thRepPF:'Rep. Petit Forestier',
     thSede:'Sede', thUltChofer:'Último chofer', thUltUso:'Último uso', thKmAct:'Km actuales',
     thEstado:'Estado', thAverHist:'Averías hist.', thSemana:'Sem.', thFecha:'Fecha',
@@ -1663,6 +1666,10 @@ function applyDriveData(data) {
   if(Array.isArray(data.propios) && !_propiosDirty) {
     PF_VEHICLES = new Set(data.propios.map(Number).filter(n => isFinite(n)));
     try { localStorage.setItem('nk_propios', JSON.stringify([...PF_VEHICLES])); } catch(e){}
+    if(Array.isArray(data.soloPropios)) {
+      SOLO_PROPIOS = new Set(data.soloPropios.map(Number).filter(n => isFinite(n)));
+      try { localStorage.setItem('nk_solo_propios', JSON.stringify([...SOLO_PROPIOS])); } catch(e){}
+    }
   }
   // Asignar _id a cualquier registro que venga del Worker sin él y guardarlo de vuelta
   _migrateIds();
@@ -1787,7 +1794,10 @@ function saveToSheets() {
   // La hoja 'propios' se reescribe entera, así que solo se manda cuando el usuario
   // la ha editado aquí. Si no, un equipo con la lista desactualizada la pisaría.
   const payload = { bcn: bcnFull, mad: madFull, inc: incidencias };
-  if(_propiosDirty) payload.propios = [...PF_VEHICLES];
+  if(_propiosDirty) {
+    payload.propios = [...PF_VEHICLES];
+    payload.soloPropios = [...SOLO_PROPIOS].filter(n => PF_VEHICLES.has(n));
+  }
 
   setSyncStatus('saving');
   _saveInFlight = true;
@@ -2017,11 +2027,27 @@ try {
     if(Array.isArray(_pvArr)) PF_VEHICLES = new Set(_pvArr.map(Number).filter(function(n){ return isFinite(n); }));
   }
 } catch(e){}
+// Tipos de vehículo: los que no están en PF_VEHICLES son de Petit. De los que sí están,
+// los de SOLO_PROPIOS son "Propio" (naranja, no salen en el informe de Petit) y el resto
+// son "Petit propio" (azul).
+var SOLO_PROPIOS = new Set();
+try {
+  var _spStored = localStorage.getItem('nk_solo_propios');
+  if(_spStored) {
+    var _spArr = JSON.parse(_spStored);
+    if(Array.isArray(_spArr)) SOLO_PROPIOS = new Set(_spArr.map(Number).filter(function(n){ return isFinite(n); }));
+  }
+} catch(e){}
+var COLOR_PETIT_PROPIO = '#0070C0';
+var COLOR_PROPIO       = '#E67E00';
 function isPFVehicle(v) { return PF_VEHICLES.has(Number(v)); }
-function vColor(v) { return isPFVehicle(v) ? 'color:#0070C0;font-weight:700;' : ''; }
+function isSoloPropio(v) { return PF_VEHICLES.has(Number(v)) && SOLO_PROPIOS.has(Number(v)); }
+function vHex(v) { return !isPFVehicle(v) ? '' : (isSoloPropio(v) ? COLOR_PROPIO : COLOR_PETIT_PROPIO); }
+function vColor(v) { return isPFVehicle(v) ? 'color:' + vHex(v) + ';font-weight:700;' : ''; }
 
 // ── VEHÍCULOS PROPIOS — modal de edición ────────────────────────────────────
-var _propiosDraft = null; // selección en curso; se descarta si el usuario cancela
+var _propiosDraft = null; // selección en curso (Petit propio + Propio); se descarta si el usuario cancela
+var _soloDraft = null;    // de esos, los que son "Propio"
 var _bulkTrasPropios = false; // true si venimos del botón de nueva semana
 
 // Catálogo completo: VEHICLES_RAW + cualquier puerta que aparezca en el histórico
@@ -2064,6 +2090,7 @@ function buildPropiosCatalog() {
 
 function openPropiosModal() {
   _propiosDraft = new Set(PF_VEHICLES);
+  _soloDraft = new Set([...SOLO_PROPIOS].filter(n => PF_VEHICLES.has(n)));
   const srch = document.getElementById('prop-search'); if(srch) srch.value = '';
   const filt = document.getElementById('prop-filter'); if(filt) filt.value = '';
   renderPropiosList();
@@ -2084,6 +2111,9 @@ function renderPropiosList() {
 
   const rows = buildPropiosCatalog().filter(e => {
     if(filter === 'propios' && !_propiosDraft.has(e.num)) return false;
+    if(filter === 'petitpropio' && !(_propiosDraft.has(e.num) && !_soloDraft.has(e.num))) return false;
+    if(filter === 'propio' && !(_propiosDraft.has(e.num) && _soloDraft.has(e.num))) return false;
+    if(filter === 'petit' && _propiosDraft.has(e.num)) return false;
     if(filter === 'BCN' && e.sede !== 'BCN') return false;
     if(filter === 'MAD' && e.sede !== 'MAD') return false;
     if(search && !String(e.raw).toLowerCase().includes(search)
@@ -2098,15 +2128,21 @@ function renderPropiosList() {
     cont.innerHTML = rows.map(e => {
       const valido = isFinite(e.num) && e.num > 0;
       const marcado = valido && _propiosDraft.has(e.num);
+      const tipo = !marcado ? 'petit' : (_soloDraft.has(e.num) ? 'propio' : 'petitpropio');
+      const colTipo = tipo === 'propio' ? COLOR_PROPIO : (tipo === 'petitpropio' ? COLOR_PETIT_PROPIO : '');
       let head = '';
       if(e.sede !== lastSede) {
         lastSede = e.sede;
         head = `<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);margin:10px 0 6px 0;">${e.sede==='BCN'?'Barcelona':'Madrid'}</div>`;
       }
       const lastTxt = e.last ? fmtDate(e.last) : '—';
-      return head + `<label style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid var(--border);cursor:${valido?'pointer':'not-allowed'};opacity:${valido?'1':'0.45'};">
-        <input type="checkbox" ${marcado?'checked':''} ${valido?'':'disabled'} onchange="togglePropio(${valido?e.num:'null'},this.checked)" style="width:16px;height:16px;flex-shrink:0;cursor:inherit;">
-        <span style="min-width:90px;font-weight:600;${marcado?'color:#0070C0;':''}">${e.raw}</span>
+      return head + `<label style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-bottom:1px solid var(--border);opacity:${valido?'1':'0.45'};">
+        <select ${valido?'':'disabled'} onchange="setTipoVehiculo(${valido?e.num:'null'},this.value)" style="width:120px;flex-shrink:0;padding:4px 6px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font-size:12px;font-weight:600;${colTipo?'color:'+colTipo+';':''}">
+          <option value="petit" ${tipo==='petit'?'selected':''} style="color:#000;">Petit</option>
+          <option value="petitpropio" ${tipo==='petitpropio'?'selected':''} style="color:${COLOR_PETIT_PROPIO};">Petit propio</option>
+          <option value="propio" ${tipo==='propio'?'selected':''} style="color:${COLOR_PROPIO};">Propio</option>
+        </select>
+        <span style="min-width:90px;font-weight:600;${colTipo?'color:'+colTipo+';':''}">${e.raw}</span>
         <span style="min-width:90px;">${e.mat ? `<span class="mat">${e.mat}</span>` : '<span style="color:var(--text3);">—</span>'}</span>
         <span style="flex:1;font-size:11px;color:var(--text3);">${valido ? lastTxt : T('propSinPuerta')}</span>
         ${e.enCatalogo ? '' : '<span class="tag" style="font-size:10px;">solo histórico</span>'}
@@ -2114,21 +2150,31 @@ function renderPropiosList() {
     }).join('');
   }
   const cnt = document.getElementById('prop-count');
-  if(cnt) cnt.textContent = `${_propiosDraft.size} ${T('propSelecc')}`;
+  updatePropiosCount();
 }
 
-function togglePropio(num, checked) {
-  if(!_propiosDraft || num === null || !isFinite(num)) return;
-  if(checked) _propiosDraft.add(num); else _propiosDraft.delete(num);
+function updatePropiosCount() {
   const cnt = document.getElementById('prop-count');
-  if(cnt) cnt.textContent = `${_propiosDraft.size} ${T('propSelecc')}`;
+  if(!cnt || !_propiosDraft) return;
+  const nProp = [..._propiosDraft].filter(n => _soloDraft.has(n)).length;
+  cnt.textContent = `${_propiosDraft.size - nProp} Petit propio · ${nProp} Propio`;
+}
+
+function setTipoVehiculo(num, tipo) {
+  if(!_propiosDraft || num === null || !isFinite(num)) return;
+  if(tipo === 'petit') { _propiosDraft.delete(num); _soloDraft.delete(num); }
+  else if(tipo === 'propio') { _propiosDraft.add(num); _soloDraft.add(num); }
+  else { _propiosDraft.add(num); _soloDraft.delete(num); }
+  renderPropiosList();
 }
 
 function savePropios() {
   if(!_propiosDraft) return;
   PF_VEHICLES = new Set(_propiosDraft);
+  SOLO_PROPIOS = new Set([..._soloDraft].filter(n => PF_VEHICLES.has(n)));
   _propiosDirty = true;
   try { localStorage.setItem('nk_propios', JSON.stringify([...PF_VEHICLES])); } catch(e){}
+  try { localStorage.setItem('nk_solo_propios', JSON.stringify([...SOLO_PROPIOS])); } catch(e){}
   saveToSheets();
   // Repintar todo lo que depende del azul
   loadWeek();
@@ -2810,7 +2856,7 @@ function openVehicleModal(vNum, sede) {
   const drivers = [...new Set(hist.map(h=>h.ch).filter(Boolean))];
 
   document.getElementById('vhist-title').innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-    <span style="font-size:20px;font-weight:700;${isPFVehicle(vNum)?'color:#0070C0;':''}">${vNum}</span>
+    <span style="font-size:20px;font-weight:700;${isPFVehicle(vNum)?'color:'+vHex(vNum)+';':''}">${vNum}</span>
     <span class="mat" style="font-size:13px;">${veh?.m||last?.m||'—'}</span>
     <span class="tag ${sede==='BCN'?'tag-bcn':'tag-mad'}">${sede==='BCN'?'Barcelona':'Madrid'}</span>
     ${hasAv?'<span class="tag tag-warn">⚠ Avería activa</span>':last?'<span class="tag tag-ok">✓ Sin averías</span>':''}
@@ -3191,7 +3237,7 @@ function buildBulkPreview() {
       return `<tr style="${conflict?'background:var(--warn-l);':''}">
         <td style="padding:6px 10px;text-align:center;"><input type="checkbox" id="${id}" data-v="${v.v}" data-sede="${sedeKey}" data-mat="${v.m||''}" ${conflict?'':'checked'}></td>
         <td style="padding:6px 10px;"><span class="tag ${tagClass}" style="font-size:10px;">${sedeLabel}</span></td>
-        <td style="padding:6px 10px;font-weight:700;color:#0070C0;">${v.v}</td>
+        <td style="padding:6px 10px;font-weight:700;color:${vHex(v.v)||COLOR_PETIT_PROPIO};">${v.v}</td>
         <td style="padding:6px 10px;">${v.m||'—'}</td>
         <td style="padding:6px 10px;font-size:12px;">${week}</td>
         <td style="padding:6px 10px;font-size:12px;">${dt}</td>
@@ -3726,7 +3772,7 @@ function renderInforme() {
   if(!out) return;
   if(!week) { out.innerHTML = `<div style="padding:16px;color:var(--text3);">${T('infSelect')}</div>`; return; }
 
-  const entries = HISTORIC.filter(h=>h.s===week&&h.sede===sede&&
+  const entries = HISTORIC.filter(h=>h.s===week&&h.sede===sede&&!isSoloPropio(h.v)&&
     (!yearFilter || !h.dt || h.dt.startsWith(yearFilter))&&
     (h.ch||h.km||isAveria(h.av)||(h.pf&&h.pf.trim())))
     .sort((a,b) => Number(a.v) - Number(b.v));
@@ -3797,7 +3843,7 @@ function renderInforme() {
     }
 
     h += `<tr class="${hAv?'has-averia':''}">`;
-    h += `<td style="font-weight:600;${isPFVehicle(e.v)?'color:#0070C0;':''}">${e.v}</td>`;
+    h += `<td style="font-weight:600;${isPFVehicle(e.v)?'color:'+vHex(e.v)+';':''}">${e.v}</td>`;
     h += `<td style="font-size:12px;">${dtFmt}</td>`;
     h += `<td>${e.m||'—'}</td>`;
     h += `<td>${e.ch||'—'}</td>`;
@@ -3832,7 +3878,7 @@ function copyInforme() {
   const sede = document.getElementById('inf-sede-sel')?.value||'BCN';
   if(!week) return;
 
-  const entries = HISTORIC.filter(h=>h.s===week&&h.sede===sede&&
+  const entries = HISTORIC.filter(h=>h.s===week&&h.sede===sede&&!isSoloPropio(h.v)&&
     (!yearFilter||!h.dt||h.dt.startsWith(yearFilter))&&
     (h.ch||h.km||isAveria(h.av)||(h.pf&&h.pf.trim())))
     .sort((a,b) => Number(a.v) - Number(b.v));
@@ -3917,7 +3963,7 @@ function copyInforme() {
       });
     }
 
-    const vColor = isPFVehicle(row.v) ? 'color:#0070C0;font-weight:bold;' : 'font-weight:600;';
+    const vColor = isPFVehicle(row.v) ? 'color:' + vHex(row.v) + ';font-weight:bold;' : 'font-weight:600;';
     e += '<tr>';
     e += `<td style="${CS}${vColor}">${row.v}</td>`;
     e += `<td style="${CS}">${dtFmt}</td>`;
@@ -4285,6 +4331,7 @@ async function exportToExcel() {
   const CALIBRI = 'Calibri';
   const SZ = 11;
   const BLUE_VEH = 'FF0070C0';
+  const ORANGE_VEH = 'FFE67E00';
   const FILL_K_HDR  = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFEF9C3'} };
   const FILL_K_DATA = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFEF9C3'} };
   const ALIGN_WRAP  = { wrapText:true, vertical:'top' };
@@ -4406,7 +4453,8 @@ async function exportToExcel() {
         if(colNum === 2) {
           const vVal   = Number(r.v);
           const isBlue = PF_VEHICLES.has(vVal);
-          cell.font = { name:CALIBRI, size:SZ, bold:isBlue, color:isBlue?{argb:BLUE_VEH}:{argb:'FF000000'} };
+          const argbV  = isSoloPropio(vVal) ? ORANGE_VEH : BLUE_VEH;
+          cell.font = { name:CALIBRI, size:SZ, bold:isBlue, color:isBlue?{argb:argbV}:{argb:'FF000000'} };
         } else if(colNum !== 10) {
           cell.font = { name:CALIBRI, size:SZ };
         }
@@ -4504,7 +4552,7 @@ async function exportToExcel() {
       cell.fill      = fillV;
       cell.alignment = { horizontal: c===2||c===4 ? 'center' : 'left', vertical:'middle' };
     }
-    row.getCell(2).font = { name:CALIBRI, size:SZ, bold:isPF, color:{argb:isPF?BLUE_VEH:'FF000000'} };
+    row.getCell(2).font = { name:CALIBRI, size:SZ, bold:isPF, color:{argb:isPF?(isSoloPropio(v.v)?ORANGE_VEH:BLUE_VEH):'FF000000'} };
     row.getCell(3).font = { name:CALIBRI, size:SZ };
     row.getCell(4).font = { name:CALIBRI, size:SZ, bold:true, color:{argb:isBcn?'FF1A56B0':'FFCC0000'} };
   });
