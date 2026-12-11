@@ -118,6 +118,44 @@ body.dark .tag-bcn{background:var(--green3);color:var(--green)}
 .badge-bcn{background:var(--green-l);color:var(--green2)}
 .badge-mad{background:var(--madrid-l);color:var(--madrid)}
 .mat{font-family:'Courier New',monospace;background:var(--surface2);border:1px solid var(--border2);padding:2px 5px;border-radius:3px;font-size:11px;font-weight:700;color:var(--text);letter-spacing:.5px}
+.avh-tit{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text2);margin:2px 0 4px}
+.avh-pend{display:flex;align-items:center;gap:6px;padding:5px 8px;margin-bottom:4px;border:1px solid #F0B4B4;background:#FDEEEE;border-radius:var(--radius-sm);font-size:12px}
+.avh-pend>span{flex:1;color:#cc0000;font-weight:600}
+.avh-pend em{font-weight:400;font-size:11px}
+.avh-pend.avh-ok,.avh-pend.avh-off{background:var(--surface2);border-color:var(--border2)}
+.avh-pend.avh-ok>span,.avh-pend.avh-off>span{color:var(--text2);font-weight:400}
+.avh-pend.avh-off>span{text-decoration:line-through}
+body.dark .avh-pend:not(.avh-ok):not(.avh-off){background:var(--danger-l)}
+.avh-sug{border:1px solid var(--border2);border-radius:var(--radius-sm);margin-top:3px;background:var(--surface);max-height:230px;overflow:auto}
+.avh-sug-tit{font-size:11px;color:var(--text3);padding:4px 8px}
+.avh-sug-it{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;font-size:12px;cursor:pointer}
+.avh-sug-it:hover{background:var(--surface2)}
+.avh-n{color:var(--text3);font-size:11px;white-space:nowrap}
+.avh-preg{margin-top:5px;padding:7px 9px;border:1px solid #F5D070;background:#FFFBF0;border-radius:var(--radius-sm);font-size:12px}
+body.dark .avh-preg{background:var(--warn-l)}
+.avh-btns{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.avr-prev{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 8px;margin-bottom:4px;border:1px solid var(--border2);background:var(--surface2);border-radius:var(--radius-sm);font-size:12px;color:var(--text3)}
+.avr-prev-lbl{flex:1;display:flex;align-items:center;gap:6px;cursor:pointer;min-width:200px;text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;color:inherit;margin:0}
+.avr-prev em{font-size:11px}
+.avr-prev.on{border-color:#F0B4B4;background:#FDEEEE;color:#cc0000}
+.avr-prev.on .avr-prev-lbl{font-weight:700;color:#cc0000}
+body.dark .avr-prev.on{background:var(--danger-l)}
+.avr-ant{font-size:11px;font-style:italic;color:var(--text3)}
+.avr-row{margin-bottom:4px}
+.avr-line{display:flex;align-items:center;gap:6px}
+.avr-txt{flex:1;min-width:0}
+.avr-com{width:230px;font-size:12px}
+.avr-txt,.avr-com{padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text)}
+.avr-x{border:none;background:none;color:var(--text3);cursor:pointer;font-size:13px;padding:2px 4px}
+.avr-x:hover{color:var(--danger)}
+.avr-tag{font-size:11px;padding:2px 7px;border-radius:10px;background:var(--surface2);color:var(--text2);border:1px solid var(--border2);cursor:pointer;white-space:nowrap}
+.avr-tag-r{background:#FDEEEE;color:#cc0000;border-color:#F0B4B4}
+.field label.avr-prev-lbl{display:flex;text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;color:inherit;margin:0}
+.field .avr-prev.on label.avr-prev-lbl{font-weight:700;color:#cc0000}
+.field .avr-prev input[type=checkbox]{width:auto;flex:0 0 auto;margin:0}
+.field .avr-line input.avr-txt{width:auto;flex:1;min-width:0}
+.field input.avr-com{width:230px;flex:0 0 230px;font-size:12px}
+.field .avr-prev.on input.avr-com{flex:1 1 230px}
 .av-text{font-size:12px;color:var(--text2);line-height:1.4;max-width:none}
 .av-item{display:flex;gap:4px;margin-bottom:2px}
 .av-item::before{content:'·';color:var(--text);flex-shrink:0}
@@ -447,6 +485,7 @@ body.dark .sede-picker-box{background:var(--bg2);}
       <span data-i18n="appTitle">Gestión de Vehículos</span>
     </div>
     <button class="h-action-btn" onclick="openPropiosModal()" style="display:flex;align-items:center;gap:6px;margin-left:14px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="1" y="3" width="15" height="13" rx="1"></rect><path d="M16 8h4l3 3v5h-7V8z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg><span data-i18n="btnVehiculos">Vehículos propios</span></button>
+    <button class="h-action-btn" onclick="openAveriasLista()" style="display:flex;align-items:center;gap:6px;margin-left:8px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg><span>Listado averías</span></button>
     <div style="flex:1"></div>
     <!-- ghost: lang + theme -->
     <button class="h-ghost-btn" id="btn-lang" onclick="toggleLang()" title="Idioma / Idioma">
@@ -842,7 +881,7 @@ body.dark .sede-picker-box{background:var(--bg2);}
       <div class="field"><label>Llegada a base</label><input type="text" id="add-llegada" placeholder="ej: Viernes 20h"></div>
       <div class="field"><label>Semana</label><input type="number" id="add-semana" min="1" max="52"></div>
       <div class="field"><label>Fecha</label><input type="date" id="add-fecha"></div>
-      <div class="field form-full"><label>Averías / Incidencias</label><textarea id="add-averias" placeholder="Describe las averías o escribe &#39;Sin averías&#39;"></textarea></div>
+      <div class="field form-full"><label>Averías / Incidencias</label><div id="add-av-ed"></div><textarea id="add-averias" style="display:none;"></textarea></div>
       <div class="field form-full"><label data-i18n="fmtSeguimiento">Seguimiento</label><textarea id="add-seguimiento" placeholder="Seguimiento interno"></textarea></div>
       <div class="field form-full"><label>Reporte Petit Forestier</label><textarea id="add-reporte-pf" placeholder="Acciones realizadas por PF"></textarea></div>
     </div>
@@ -861,7 +900,7 @@ body.dark .sede-picker-box{background:var(--bg2);}
       <div class="field"><label>Fecha</label><input type="date" id="edit-fecha"></div>
       <div class="field"><label>Kilómetros</label><input type="number" id="edit-km"></div>
       <div class="field"><label>Llegada a base</label><input type="text" id="edit-llegada"></div>
-      <div class="field form-full"><label>Averías</label><textarea id="edit-averias"></textarea></div>
+      <div class="field form-full"><label>Averías</label><div id="edit-av-ed"></div><textarea id="edit-averias" style="display:none;"></textarea></div>
       <div class="field form-full"><label data-i18n="fmtSeguimiento">Seguimiento</label><textarea id="edit-seguimiento"></textarea></div>
       <div class="field form-full"><label>Reporte Petit Forestier</label><textarea id="edit-reporte"></textarea></div>
     </div>
@@ -943,6 +982,38 @@ body.dark .sede-picker-box{background:var(--bg2);}
   </div>
 </div>
 
+<!-- MODAL: Listado de averías (pestaña 'averias' del Sheets) -->
+<div class="modal-backdrop" id="modal-averias">
+  <div class="modal modal-lg" style="max-width:860px;">
+    <div class="modal-header"><div class="modal-title">Listado de averías</div><button class="modal-close" onclick="cancelAveriasLista()">✕</button></div>
+    <div style="padding:12px 14px 0 14px;">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px;">Marca las averías que quieres que salgan como sugerencia al escribir. Puedes corregir el texto: los registros antiguos no cambian. Las averías nuevas que se escriban en los registros se añaden solas sin marcar.</div>
+      <div id="ave-aviso" style="display:none;font-size:12px;padding:8px 10px;margin-bottom:8px;border:1px solid #F5D070;background:#FFFBF0;border-radius:var(--radius-sm);color:#7a5b00;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="ave-search" oninput="renderAveriasLista()" placeholder="Buscar avería…" style="flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;">
+        <select id="ave-ver" onchange="renderAveriasLista()" style="padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:13px;">
+          <option value="">Todas</option><option value="si">Solo las que salen</option><option value="no">Solo las que no salen</option>
+        </select>
+        <span id="ave-cont" style="font-size:12px;color:var(--text3);"></span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:8px;border:1px dashed var(--border2);border-radius:var(--radius-sm);">
+        <span style="font-size:12px;font-weight:700;color:var(--text2);">Añadir avería:</span>
+        <input type="text" id="ave-new" placeholder="Texto de la avería" onkeydown="if(event.key==='Enter')addAveriaNueva()" style="flex:1;min-width:200px;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:12px;">
+        <button class="btn btn-outline" onclick="addAveriaNueva()" style="padding:5px 12px;">+ Añadir</button>
+        <span id="ave-new-err" style="width:100%;font-size:12px;color:var(--text2);"></span>
+      </div>
+    </div>
+    <div style="max-height:52vh;overflow:auto;margin:10px 14px 0 14px;border:1px solid var(--border);border-radius:var(--radius-sm);">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="position:sticky;top:0;background:var(--surface2);"><th style="padding:6px;width:80px;font-size:11px;">Sale al escribir</th><th style="padding:6px;text-align:left;font-size:11px;">Avería</th><th style="padding:6px;width:60px;text-align:right;font-size:11px;">Veces</th><th style="padding:6px;width:80px;text-align:left;font-size:11px;">Alta</th></tr></thead>
+        <tbody id="ave-tbody"></tbody>
+      </table>
+    </div>
+    <div id="ave-mas" style="font-size:11px;color:var(--text3);padding:4px 14px 0 14px;"></div>
+    <div class="form-actions"><button class="btn btn-outline" onclick="cancelAveriasLista()">Cancelar</button><button class="btn btn-primary" onclick="saveAveriasLista()">Guardar</button></div>
+  </div>
+</div>
+
 <!-- MODAL: Vehículos (lista completa, pestaña 'vehiculos' del Sheets) -->
 <div class="modal-backdrop" id="modal-propios">
   <div class="modal modal-lg" style="max-width:1040px;">
@@ -996,6 +1067,41 @@ body.dark .sede-picker-box{background:var(--bg2);}
 
 
 <script>
+// ── Marcas manuales de averías (elección «la misma» / «nueva» al escribirlas) ──
+// «(sigue desde semana N)» = es la misma avería que viene de la semana N → en rojo
+// «(nueva)" = es una avería nueva aunque se parezca a otra → sin rojo
+// Las líneas sin marca (registros antiguos) siguen con la detección automática.
+const AV_MARKS_RE = /\s*\[[^\]]*\]|\s*\((?:nueva|sigue desde semana \d+)\)/gi;
+// «[texto]» = comentario de esa avería en ese registro (sale en el informe)
+function avComentario(line){ const m=String(line||'').match(/\[([^\]]*)\]/); return m ? m[1].trim() : ''; }
+function avEsc(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function avComHtml(line){ const c=avComentario(line); return c ? ` <span style="font-weight:400;font-style:italic;">— ${avEsc(c)}</span>` : ''; }
+function avMarca(line){
+  const t=String(line||'');
+  if(/\(nueva\)/i.test(t)) return {tipo:'nueva'};
+  const m=t.match(/\(sigue desde semana (\d+)\)/i);
+  return m ? {tipo:'sigue', desde:parseInt(m[1])} : null;
+}
+function avLimpia(line){
+  return String(line||'').replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'')
+    .replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
+}
+// undefined = sin marca (usar detección automática) · null = sin rojo · número = en rojo desde esa semana
+function avManual(rawLine, vNum, sede, curWeek, curDt){
+  const mk=avMarca(rawLine); if(!mk) return undefined;
+  if(mk.tipo==='nueva') return null;
+  const k15=avLimpia(rawLine).toLowerCase().substring(0,15);
+  if(k15.length>=6){
+    const resuelta = HISTORIC.some(h=>{
+      if(h.v!=vNum||h.sede!==sede||!h.pf||!String(h.pf).trim()) return false;
+      const antes = (curDt&&h.dt) ? h.dt<curDt : h.s<curWeek;
+      const enRango = mk.desde<=curWeek ? h.s>=mk.desde : (h.s>=mk.desde||h.s<=curWeek);
+      return antes && enRango && String(h.pf).toLowerCase().includes(k15);
+    });
+    if(resuelta) return null;
+  }
+  return mk.desde;
+}
 const RAW_BCN = []; // datos en Worker/Sheets
 
 const RAW_MAD = []; // datos en Worker/Sheets
@@ -1565,6 +1671,7 @@ function applyReadonly() {
     button[onclick*="openEditModal"],
     button[onclick*="openIncidentModal"],
     button[onclick*="openPropiosModal"],
+    button[onclick*="openAveriasLista"],
     button[onclick*="nuevaIncDesdeRegistro"],
     button[onclick*="resolveIncDesdeSemana"],
     button[onclick*="openEditInc"],
@@ -1692,6 +1799,10 @@ function applyDriveData(data) {
   // Lista de vehículos — el Sheets manda, salvo que haya cambios de esta sesión sin subir
   if(Array.isArray(data.vehiculos) && !_vehiculosDirty) {
     aplicarVehiculos(data.vehiculos);
+  }
+  // Listado de averías — igual: el Sheets manda salvo cambios de esta sesión sin subir
+  if(Array.isArray(data.averias) && !_averiasDirty) {
+    aplicarAverias(data.averias);
   }
   // Listas antiguas de propios: solo se usan si el servidor todavía no manda 'vehiculos'
   if(Array.isArray(data.propios)) {
@@ -1826,6 +1937,7 @@ function saveToSheets() {
   // la ha editado aquí. Si no, un equipo con la lista desactualizada la pisaría.
   const payload = { bcn: bcnFull, mad: madFull, inc: incidencias };
   if(_vehiculosDirty && VEHICULOS) payload.vehiculos = VEHICULOS;
+  if(_averiasDirty && Array.isArray(AVERIAS_LIST)) payload.averias = AVERIAS_LIST;
 
   setSyncStatus('saving');
   _saveInFlight = true;
@@ -1845,6 +1957,7 @@ function saveToSheets() {
         try { localStorage.setItem('nk_inc', JSON.stringify(cleanInc)); } catch(e){}
         _saveRetryCount = 0;
         _vehiculosDirty = false;
+        _averiasDirty = false;
         _saveDirty = false;
         setSyncStatus('ok');
       } else {
@@ -2324,7 +2437,7 @@ function isAveria(av) {
   // Exact match
   if(noAveria.includes(t)) return false;
   // Multi-line: check if ALL non-empty lines are "sin averías" variants
-  const lines = t.split('\n').map(l=>l.replace(/^[-·\s•]+/,'').trim()).filter(Boolean);
+  const lines = t.split('\n').map(l=>l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim()).filter(Boolean);
   if(lines.length > 0 && lines.every(l => noAveria.includes(l))) return false;
   return true;
 }
@@ -2642,14 +2755,15 @@ function renderWeekTable(sede) {
         const lines = e.av.split('\n').filter(l=>l.trim());
         const sedeCode = sede.toUpperCase();
         avHtml = `<div class="av-text">${lines.map(l => {
-          const cleanLine = l.replace(/^[-·\s•]+/,'').trim();
+          const cleanLine = l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim();
           const displayLine = cleanLine.replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
           if(!isAveria(displayLine)) return `<div style="font-size:12px;margin-bottom:2px;">· ${displayLine}</div>`;
-          const since = computeRecurringSince(e.v, displayLine, e.s, sedeCode);
+          const _m = avManual(l, e.v, sedeCode, e.s, e.dt);
+          const since = _m!==undefined ? _m : computeRecurringSince(e.v, displayLine, e.s, sedeCode);
           if(since !== null) {
-            return `<div style="color:#cc0000;font-weight:700;font-size:12px;margin-bottom:2px;">· ${displayLine} <em style="font-size:11px;font-weight:400;">(sem. ${since})</em></div>`;
+            return `<div style="color:#cc0000;font-weight:700;font-size:12px;margin-bottom:2px;">· ${displayLine}${avComHtml(l)} <em style="font-size:11px;font-weight:400;">(sem. ${since})</em></div>`;
           }
-          return `<div style="font-size:12px;margin-bottom:2px;">· ${displayLine}</div>`;
+          return `<div style="font-size:12px;margin-bottom:2px;">· ${displayLine}${avComHtml(l)}</div>`;
         }).join('')}</div>`;
       }
     } else if(noData) { avHtml = `<span class="tag tag-empty">Pendiente</span>`; }
@@ -2777,7 +2891,7 @@ function renderFlota() {
       let avBlock = '';
       if(hasAv && veh.last?.av) {
         const lines = veh.last.av.split('\n').filter(l=>l.trim()).slice(0,2);
-        avBlock = `<div class="veh-card-av">${lines.map(l=>`<div class="veh-card-av-line">${l.replace(/^[-·\s•]+/,'').trim()}</div>`).join('')}</div>`;
+        avBlock = `<div class="veh-card-av">${lines.map(l=>`<div class="veh-card-av-line">${l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim()}</div>`).join('')}</div>`;
       }
 
       return `<div class="veh-card ${hasAv?'has-averia':''}" onclick="openVehicleModal(${vArgJs(veh.v)},'${veh.sede}')">
@@ -2873,7 +2987,311 @@ function openHistEntryModal(vNum, sede, s, dt) {
   const editModal = document.getElementById('modal-edit');
   editModal.style.zIndex = '400';
   editModal.classList.add('open');
+  avAyudaAbrir('edit');
 }
+// ══ AVERÍAS POR FILAS (ventanas Registrar y Editar) ══
+// El cuadro de texto «averias» sigue existiendo pero oculto: es lo que se guarda.
+// Formato de cada línea:  Avería [comentario] (sigue desde semana N) | (nueva)
+// · De la semana anterior: salen en gris; al marcarlas pasan a rojo y se guardan con su comentario.
+// · De esta semana: una fila por avería, con sugerencias del «Listado averías» y comentario.
+const _avA = { add:{}, edit:{} };
+function avNorm(t){ return avLimpia(t).toLowerCase().replace(/\s+/g,' ').trim(); }
+function avSan(t){ return String(t||'').replace(/\[/g,'(').replace(/\]/g,')').replace(/[\r\n]+/g,' ').trim(); }
+function avCtx(p){
+  if(p==='add') return { v: parsePuerta(document.getElementById('add-vehiculo').value), sede: String(addSede||'').toUpperCase(),
+    s: parseInt(document.getElementById('add-semana').value)||0, dt: document.getElementById('add-fecha').value||null };
+  return { v: parsePuerta(document.getElementById('edit-vehiculo').value)||_histEditV, sede: String(_histEditSede||'').toUpperCase(),
+    s: _histEditS||0, dt: document.getElementById('edit-fecha').value||_histEditDt||null };
+}
+function avAntes(h, c){ return (c.dt && h.dt) ? h.dt < c.dt : h.s < c.s; }
+function avMismoTexto(a,b){ return a.length>=4 && b.length>=4 && (a===b || a.startsWith(b.substring(0,30)) || b.startsWith(a.substring(0,30))); }
+function avParecido(a,b){
+  const pal = x => new Set(x.split(/[^a-záéíóúüñçàèòï0-9]+/).filter(w=>w.length>=4));
+  const pa=pal(a), pb=pal(b); if(!pa.size||!pb.size) return 0;
+  let c=0; pa.forEach(w=>{ if(pb.has(w)) c++; });
+  return c/Math.min(pa.size,pb.size);
+}
+// Veces que sale cada avería en todo el histórico (clave = texto normalizado)
+function avCuentas(){
+  const m = new Map();
+  HISTORIC.forEach(h=>{
+    if(!h.av || typeof h.av!=='string') return;
+    h.av.split('\n').forEach(l=>{
+      const t=avLimpia(l); if(t.length<4 || !isAveria(t)) return;
+      const k=t.toLowerCase().replace(/\s+/g,' ');
+      const o=m.get(k)||{txt:t, n:0}; o.n++; m.set(k,o);
+    });
+  });
+  return m;
+}
+// Sugerencias: primero las marcadas del listado; si ninguna coincide, las demás
+function avSugerencias(st, q){
+  if(!st.cuentas) st.cuentas = avCuentas();
+  const cnt = k => (st.cuentas.get(k)||{n:0}).n;
+  let lista;
+  if(Array.isArray(AVERIAS_LIST) && AVERIAS_LIST.length){
+    lista = AVERIAS_LIST.map(a=>{ const k=avNorm(a.t); return {txt:a.t, s:!!a.s, k, n: cnt(k) + (a.o ? cnt(avNorm(a.o)) : 0)}; });
+    const vistos = new Set(lista.map(x=>x.k).concat(AVERIAS_LIST.filter(a=>a.o).map(a=>avNorm(a.o))));
+    st.cuentas.forEach((o,k)=>{ if(!vistos.has(k)) lista.push({txt:o.txt, s:false, k, n:o.n}); });
+  } else {
+    lista = []; st.cuentas.forEach((o,k)=>lista.push({txt:o.txt, s:true, k, n:o.n})); // sin listado: todo el histórico
+  }
+  const coincide = x => !q || (x.k!==q && q.split(' ').every(w=>x.k.includes(w)));
+  const ord = (a,b)=>b.n-a.n;
+  let r = lista.filter(x=>x.s && coincide(x)).sort(ord);
+  if(!r.length && q.length>=2) r = lista.filter(x=>!x.s && coincide(x)).sort(ord);
+  const out=[], ks=new Set();
+  r.forEach(x=>{ if(!ks.has(x.k) && out.length<8){ ks.add(x.k); out.push(x); } });
+  return out;
+}
+function avAnteriores(c){
+  if(!c.v || !c.sede) return [];
+  const prev = HISTORIC.filter(h=>h.v==c.v && h.sede===c.sede && avAntes(h,c))
+    .sort((a,b)=> (a.dt&&b.dt) ? (a.dt<b.dt?1:a.dt>b.dt?-1:0) : b.s-a.s);
+  const p = prev[0];
+  if(!p || !isAveria(p.av)) return [];
+  const desdeP = HISTORIC.filter(h=>h.v==c.v && h.sede===c.sede && !avAntes(h,p) && avAntes(h,c));
+  const out=[];
+  String(p.av).split('\n').forEach(raw=>{
+    const t=avLimpia(raw); if(t.length<4 || !isAveria(t)) return;
+    const k15=t.toLowerCase().substring(0,15);
+    if(k15.length>=6 && desdeP.some(h=>h.pf && String(h.pf).toLowerCase().includes(k15))) return; // reparada por PF
+    const mk=avMarca(raw);
+    let desde;
+    if(mk && mk.tipo==='sigue') desde=mk.desde;
+    else if(mk && mk.tipo==='nueva') desde=p.s;
+    else { const r=computeRecurringSince(c.v, t, p.s, c.sede); desde = r!==null ? r : p.s; }
+    out.push({txt:t, n:avNorm(raw), desde, comPrev:avComentario(raw), activo:false, com:''});
+  });
+  return out;
+}
+// Cuadro oculto → modelo
+function avEdCargar(p){
+  const st=_avA[p]; const c=avCtx(p);
+  const val = document.getElementById(p+'-averias').value||'';
+  st.prev = avAnteriores(c); st.rows=[]; st.sinAv=false;
+  const lineas = val.split('\n').filter(l=>l.trim());
+  if(lineas.length && !isAveria(val)) st.sinAv = true;
+  lineas.forEach(raw=>{
+    if(!isAveria(avLimpia(raw))) return;
+    const n=avNorm(raw), mk=avMarca(raw), com=avComentario(raw);
+    const pi = (!mk || mk.tipo!=='nueva') ? st.prev.findIndex(x=>!x.activo && avMismoTexto(x.n,n)) : -1;
+    if(pi>=0){ st.prev[pi].activo=true; st.prev[pi].com=com; return; }
+    st.rows.push({txt:avLimpia(raw), com, mk});
+  });
+  if(!st.rows.length) st.rows.push({txt:'', com:'', mk:null});
+}
+// Modelo → cuadro oculto
+function avEdSync(p){
+  const st=_avA[p]; const out=[];
+  const com = x => x.com && avSan(x.com) ? ` [${avSan(x.com)}]` : '';
+  st.prev.filter(x=>x.activo).forEach(x=>out.push(`${x.txt}${com(x)} (sigue desde semana ${x.desde})`));
+  st.rows.forEach(r=>{
+    const t=avSan(r.txt); if(!t) return;
+    const m = r.mk ? (r.mk.tipo==='nueva' ? ' (nueva)' : ` (sigue desde semana ${r.mk.desde})`) : '';
+    out.push(`${t}${com(r)}${m}`);
+  });
+  document.getElementById(p+'-averias').value = out.length ? out.join('\n') : (st.sinAv ? 'Sin averías' : '');
+}
+function avEdPregunta(p, i){
+  const st=_avA[p]; const r=st.rows[i]; if(!r || r.mk) return null;
+  const t=avSan(r.txt); if(t.length<6 || !isAveria(t)) return null;
+  const n=avNorm(t);
+  const best = st.prev.map((P,pi)=>({P,pi,sc: avMismoTexto(P.n,n) ? 1 : avParecido(n,P.n)})).filter(x=>!x.P.activo && x.sc>=0.5).sort((a,b)=>b.sc-a.sc)[0];
+  if(best) return {prev:best.pi, desde:best.P.desde, previa:best.P.txt};
+  const c=avCtx(p);
+  if(!c.v || !c.sede) return null;
+  const d = computeRecurringSince(c.v, t, c.s, c.sede);
+  return d!==null ? {prev:-1, desde:d, previa:''} : null;
+}
+function avEdRender(p){
+  const st=_avA[p]; const box=document.getElementById(p+'-av-ed'); if(!box) return;
+  let h='';
+  if(st.prev.length){
+    h += `<div class="avh-tit">De la semana anterior <span style="text-transform:none;font-weight:400;">— márcalas si se repiten; en gris no se guardan ni salen en el informe</span></div>`;
+    h += st.prev.map((x,i)=>`<div class="avr-prev${x.activo?' on':''}">
+      <label class="avr-prev-lbl"><input type="checkbox" ${x.activo?'checked':''} onchange="avEdTogglePrev('${p}',${i})"><span>${avEsc(x.txt)} <em>(desde sem. ${x.desde})</em></span></label>
+      ${x.activo ? `<input type="text" class="avr-com" value="${avEsc(x.com)}" placeholder="Comentario" oninput="avEdPrevCom('${p}',${i},this.value)">` : (x.comPrev ? `<span class="avr-ant">${avEsc(x.comPrev)}</span>` : '')}
+      ${x.activo && x.comPrev ? `<div class="avr-ant" style="width:100%;">Comentario de la semana anterior: ${avEsc(x.comPrev)}</div>` : ''}
+    </div>`).join('');
+  }
+  h += `<div class="avh-tit" style="margin-top:8px;">Averías de esta semana</div>`;
+  h += st.rows.map((r,i)=>{
+    const tag = !r.mk ? '' : (r.mk.tipo==='nueva'
+      ? `<span class="avr-tag" title="Quitar" onclick="avEdQuitaMarca('${p}',${i})">Nueva ✕</span>`
+      : `<span class="avr-tag avr-tag-r" title="Quitar" onclick="avEdQuitaMarca('${p}',${i})">La misma · desde sem. ${r.mk.desde} ✕</span>`);
+    return `<div class="avr-row">
+      <div class="avr-line">
+        <input type="text" class="avr-txt" id="${p}-avt-${i}" value="${avEsc(r.txt)}" placeholder="Escribe o elige una avería" autocomplete="off"
+          oninput="avEdTxt('${p}',${i},this)" onfocus="avEdSug('${p}',${i})" onblur="avEdBlur('${p}',${i})" onkeydown="avEdKey(event,'${p}',${i})">
+        <input type="text" class="avr-com" value="${avEsc(r.com)}" placeholder="Comentario" oninput="avEdCom('${p}',${i},this.value)">
+        ${tag}
+        <button type="button" class="avr-x" title="Quitar esta avería" onclick="avEdDel('${p}',${i})">✕</button>
+      </div>
+      <div id="${p}-avs-${i}"></div>
+      <div id="${p}-avq-${i}"></div>
+    </div>`;
+  }).join('');
+  const hay = st.prev.some(x=>x.activo) || st.rows.some(r=>avSan(r.txt));
+  h += `<div class="avh-btns" style="margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" onclick="avEdAdd('${p}')">+ Añadir avería</button>
+    ${hay ? '' : `<button type="button" class="btn btn-outline btn-sm" onclick="avEdSinAv('${p}')">${st.sinAv?'✓ ':''}Sin averías</button>`}</div>`;
+  box.innerHTML = h;
+  st.rows.forEach((_,i)=>avEdPintaPregunta(p,i));
+}
+function avEdPintaPregunta(p,i){
+  const st=_avA[p]; const el=document.getElementById(`${p}-avq-${i}`); if(!el) return;
+  const q=avEdPregunta(p,i); st.preg = st.preg||{}; st.preg[i]=q;
+  el.innerHTML = q ? `<div class="avh-preg"><div>Este vehículo ya tuvo ${q.previa?`«${avEsc(q.previa)}»`:'una avería parecida'} desde la semana ${q.desde}. ¿Es la misma o es nueva?</div>
+    <div class="avh-btns"><button type="button" class="btn btn-outline btn-sm" onclick="avEdResponde('${p}',${i},'sigue')">La misma (en rojo)</button><button type="button" class="btn btn-outline btn-sm" onclick="avEdResponde('${p}',${i},'nueva')">Nueva (sin rojo)</button></div></div>` : '';
+}
+function avEdSug(p,i){
+  const st=_avA[p]; const el=document.getElementById(`${p}-avs-${i}`); const r=st.rows[i]; if(!el||!r) return;
+  if(r.mk){ el.innerHTML=''; return; }
+  const q=avNorm(r.txt||'');
+  st.sug = avSugerencias(st, q); st.sugRow=i;
+  el.innerHTML = st.sug.length ? `<div class="avh-sug"><div class="avh-sug-tit">${q?'Sugerencias':'Más habituales'}</div>${st.sug.map((f,k)=>`<div class="avh-sug-it" onmousedown="event.preventDefault();avEdElige('${p}',${i},${k})"><span>${avEsc(f.txt)}</span><span class="avh-n">${f.n} ${f.n===1?'vez':'veces'}</span></div>`).join('')}</div>` : '';
+}
+function avEdBlur(p,i){ setTimeout(()=>{ const el=document.getElementById(`${p}-avs-${i}`); if(el) el.innerHTML=''; avEdPintaPregunta(p,i); },150); }
+function avEdTxt(p,i,inp){
+  const st=_avA[p]; if(!st.rows[i]) return;
+  st.rows[i].txt=inp.value; st.sinAv=false; avEdSync(p); avEdSug(p,i);
+  clearTimeout(st.t); st.t=setTimeout(()=>avEdPintaPregunta(p,i),400);
+}
+function avEdCom(p,i,v){ const r=_avA[p].rows[i]; if(r){ r.com=v; avEdSync(p); } }
+function avEdPrevCom(p,i,v){ const x=_avA[p].prev[i]; if(x){ x.com=v; avEdSync(p); } }
+function avEdElige(p,i,k){
+  const st=_avA[p]; const f=st.sug&&st.sug[k]; const r=st.rows[i]; if(!f||!r) return;
+  r.txt=f.txt; st.sinAv=false; avEdSync(p);
+  const inp=document.getElementById(`${p}-avt-${i}`); if(inp) inp.value=f.txt;
+  const el=document.getElementById(`${p}-avs-${i}`); if(el) el.innerHTML='';
+  avEdPintaPregunta(p,i);
+  const com=inp && inp.parentNode.querySelector('.avr-com'); if(com) com.focus();
+}
+function avEdKey(e,p,i){ if(e.key==='Enter'){ e.preventDefault(); avEdAdd(p); } }
+function avEdAdd(p){
+  const st=_avA[p]; st.rows.push({txt:'',com:'',mk:null}); st.sinAv=false; avEdRender(p);
+  const inp=document.getElementById(`${p}-avt-${st.rows.length-1}`); if(inp) inp.focus();
+}
+function avEdDel(p,i){
+  const st=_avA[p]; st.rows.splice(i,1); if(!st.rows.length) st.rows.push({txt:'',com:'',mk:null});
+  avEdSync(p); avEdRender(p);
+}
+function avEdSinAv(p){ const st=_avA[p]; st.sinAv=!st.sinAv; avEdSync(p); avEdRender(p); }
+function avEdTogglePrev(p,i){
+  const st=_avA[p]; const x=st.prev[i]; if(!x) return;
+  x.activo=!x.activo;
+  if(x.activo){ st.sinAv=false; if(!x.com) x.com=x.comPrev||''; }
+  avEdSync(p); avEdRender(p);
+}
+function avEdQuitaMarca(p,i){ const r=_avA[p].rows[i]; if(r){ r.mk=null; avEdSync(p); avEdRender(p); } }
+function avEdResponde(p,i,tipo){
+  const st=_avA[p]; const r=st.rows[i]; const q=st.preg&&st.preg[i]; if(!r||!q) return;
+  if(tipo==='nueva') r.mk={tipo:'nueva'};
+  else if(q.prev>=0){ // es la de la semana anterior: se activa esa y se quita la fila
+    const x=st.prev[q.prev]; x.activo=true; x.com = r.com || x.comPrev || '';
+    st.rows.splice(i,1); if(!st.rows.length) st.rows.push({txt:'',com:'',mk:null});
+  } else r.mk={tipo:'sigue', desde:q.desde};
+  avEdSync(p); avEdRender(p);
+}
+// Cambió el vehículo o la fecha (ventana Registrar): recalcular las de la semana anterior
+function avEdContexto(p){ avEdSync(p); avEdCargar(p); avEdRender(p); }
+function avAyudaAbrir(p){
+  const st=_avA[p]; st.cuentas=null; st.preg={}; st.sug=[];
+  const ta=document.getElementById(p+'-averias'); if(!ta) return;
+  if(!ta._avInit){
+    ta._avInit=true;
+    [p+'-vehiculo', p+'-fecha', p==='add'?'add-semana':''].filter(Boolean).forEach(id=>{
+      const el=document.getElementById(id); if(el) el.addEventListener('change', ()=>avEdContexto(p));
+    });
+  }
+  try { avEdCargar(p); avEdRender(p); }
+  catch(err) { console.warn('Editor de averías', err); ta.style.display=''; }
+}
+
+// ══ LISTADO DE AVERÍAS (pestaña 'averias' del Sheets) ══
+// Cada avería: { t: texto, s: sale al escribir, f: fecha de alta, o: texto original si se corrigió }
+var AVERIAS_LIST = null;      // null = el servidor todavía no la manda (falta el Code.gs nuevo)
+var _averiasDirty = false;    // true solo si se ha editado en esta sesión
+var _aveDraft = null;
+try { const _al = JSON.parse(localStorage.getItem('nk_averias')||'null'); if(Array.isArray(_al)) AVERIAS_LIST=_al; } catch(e){}
+function aplicarAverias(list){
+  AVERIAS_LIST = (list||[]).filter(a=>a && String(a.t||'').trim()).map(a=>({t:String(a.t).trim(), s:!!a.s, f:String(a.f||''), o:String(a.o||'')}));
+  try { localStorage.setItem('nk_averias', JSON.stringify(AVERIAS_LIST)); } catch(e){}
+}
+function openAveriasLista(){
+  const aviso=document.getElementById('ave-aviso');
+  if(!Array.isArray(AVERIAS_LIST)){
+    aviso.textContent='Todavía no se puede editar: falta subir el Code.gs nuevo (pestaña «averias»). Mientras tanto, al escribir salen las averías del histórico.';
+    aviso.style.display='';
+  } else aviso.style.display='none';
+  const cuentas = avCuentas();
+  const cnt = k => (cuentas.get(k)||{n:0}).n;
+  const base = Array.isArray(AVERIAS_LIST) ? AVERIAS_LIST : [];
+  _aveDraft = base.map(a=>({t:a.t, t0:a.t, s:a.s, f:a.f, o:a.o, n: cnt(avNorm(a.t)) + (a.o?cnt(avNorm(a.o)):0), nueva:false}));
+  // Averías del histórico que aún no están en el listado (entran al guardar, sin marcar)
+  const vistos = new Set();
+  base.forEach(a=>{ vistos.add(avNorm(a.t)); if(a.o) vistos.add(avNorm(a.o)); });
+  const hoy = new Date().toISOString().slice(0,10);
+  cuentas.forEach((o,k)=>{ if(!vistos.has(k)) _aveDraft.push({t:o.txt, t0:o.txt, s:false, f:hoy, o:'', n:o.n, nueva:true}); });
+  _aveDraft.sort((a,b)=>b.n-a.n);
+  document.getElementById('ave-search').value='';
+  document.getElementById('ave-ver').value='';
+  document.getElementById('ave-new').value='';
+  renderAveriasLista();
+  document.getElementById('modal-averias').classList.add('open');
+}
+function renderAveriasLista(){
+  if(!_aveDraft) return;
+  const q = avNorm(document.getElementById('ave-search').value||'');
+  const ver = document.getElementById('ave-ver').value;
+  const filas = _aveDraft.map((a,i)=>({a,i})).filter(({a})=>{
+    if(ver==='si' && !a.s) return false;
+    if(ver==='no' && a.s) return false;
+    return !q || q.split(' ').every(w=>avNorm(a.t).includes(w) || avNorm(a.o).includes(w));
+  });
+  const MAX=300;
+  const tb=document.getElementById('ave-tbody');
+  tb.innerHTML = filas.slice(0,MAX).map(({a,i})=>`<tr>
+    <td style="text-align:center;"><input type="checkbox" ${a.s?'checked':''} onchange="_aveDraft[${i}].s=this.checked;aveContador()"></td>
+    <td><input type="text" value="${avEsc(a.t)}" oninput="_aveDraft[${i}].t=this.value" style="width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:12px;">
+      ${a.o||(a.t0!==a.t&&!a.nueva)?`<div style="font-size:10px;color:var(--text3);margin-top:2px;">Original: ${avEsc(a.o||a.t0)}</div>`:''}</td>
+    <td style="text-align:right;font-size:12px;">${a.n}</td>
+    <td style="font-size:11px;color:var(--text3);white-space:nowrap;">${a.nueva?'<span class="tag tag-warn" style="font-size:10px;">nueva</span>':(a.f?fmtDate(a.f):'')}</td>
+  </tr>`).join('') || `<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:14px;">No hay averías con ese filtro</td></tr>`;
+  document.getElementById('ave-mas').textContent = filas.length>MAX ? `Se muestran ${MAX} de ${filas.length}. Usa el buscador para encontrar el resto.` : '';
+  aveContador();
+}
+function aveContador(){
+  if(!_aveDraft) return;
+  document.getElementById('ave-cont').textContent = `${_aveDraft.filter(a=>a.s).length} de ${_aveDraft.length} salen al escribir`;
+}
+function addAveriaNueva(){
+  const inp=document.getElementById('ave-new'); const t=avSan(avLimpia(inp.value));
+  const err=document.getElementById('ave-new-err'); err.textContent='';
+  if(t.length<3){ err.textContent='Escribe la avería'; return; }
+  const k=avNorm(t);
+  const ya=_aveDraft.findIndex(a=>avNorm(a.t)===k || (a.o && avNorm(a.o)===k));
+  if(ya>=0){ _aveDraft[ya].s=true; err.textContent='Ya estaba en el listado: la he marcado para que salga.'; }
+  else _aveDraft.unshift({t, t0:t, s:true, f:new Date().toISOString().slice(0,10), o:'', n:0, nueva:false});
+  inp.value=''; document.getElementById('ave-search').value=t; document.getElementById('ave-ver').value='';
+  renderAveriasLista();
+}
+function saveAveriasLista(){
+  if(!_aveDraft || !Array.isArray(AVERIAS_LIST)) { closeModal('modal-averias'); return; }
+  const out=[];
+  _aveDraft.forEach(a=>{
+    const t=avSan(avLimpia(a.t)); if(!t) return;
+    const o = a.o || (!a.nueva && a.t0 && avNorm(a.t0)!==avNorm(t) ? a.t0 : '');
+    out.push({t, s:!!a.s, f:a.f||'', o});
+  });
+  aplicarAverias(out);
+  _averiasDirty = true;
+  _aveDraft = null;
+  saveToSheets();
+  closeModal('modal-averias');
+}
+function cancelAveriasLista(){ _aveDraft=null; closeModal('modal-averias'); }
+
 
 function saveHistEntry() {
   if(_histEditV === null) return;
@@ -3087,7 +3505,7 @@ function openVehicleModal(vNum, sede) {
             </div>
           </div>
           ${hAv?`<div class="hist-averia"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--warn);margin-bottom:4px;">Averías</div>${lines.map(l => {
-            const cl = l.replace(/^[-·\s•]+/,'').trim();
+            const cl = l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim();
             if(!isAveria(cl)) return '';
             const norm = cl.toLowerCase().replace(/\(desde (la )?semana \d+\)/gi,'').trim();
             const k30 = norm.substring(0,30);
@@ -3095,12 +3513,13 @@ function openVehicleModal(vNum, sede) {
             let pp=[]; for(const x of allP){if(x.pf&&x.pf.trim()&&x.pf.toLowerCase().includes(k30.substring(0,15)))break;pp.push(x);}
             let ear=null;
             pp.forEach(x=>x.av.split('\n').filter(y=>y.trim()).forEach(y=>{
-              const ln=y.replace(/^[-·\s•]+/,'').trim().toLowerCase().replace(/\(desde (la )?semana \d+\)/gi,'').trim();
+              const ln=y.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim().toLowerCase().replace(/\(desde (la )?semana \d+\)/gi,'').trim();
               if(ln.startsWith(k30)||k30.startsWith(ln.substring(0,30))){if(ear===null||x.s<ear)ear=x.s;}
             }));
+            { const _m=avManual(l,vNum,sede,h.s,h.dt); if(_m!==undefined) ear=_m; }
             const dlCl = cl.replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
-            if(ear!==null) return `<div style="display:flex;gap:5px;font-size:12px;color:#cc0000;font-weight:700;margin-bottom:2px;"><span style="flex-shrink:0;">·</span><span>${dlCl} <em style="font-size:11px;font-weight:400;">(desde semana ${ear})</em></span></div>`;
-            return `<div style="display:flex;gap:5px;font-size:12px;color:var(--text2);margin-bottom:2px;"><span style="color:var(--text);flex-shrink:0;">·</span><span>${dlCl}</span></div>`;
+            if(ear!==null) return `<div style="display:flex;gap:5px;font-size:12px;color:#cc0000;font-weight:700;margin-bottom:2px;"><span style="flex-shrink:0;">·</span><span>${dlCl}${avComHtml(l)} <em style="font-size:11px;font-weight:400;">(desde semana ${ear})</em></span></div>`;
+            return `<div style="display:flex;gap:5px;font-size:12px;color:var(--text2);margin-bottom:2px;"><span style="color:var(--text);flex-shrink:0;">·</span><span>${dlCl}${avComHtml(l)}</span></div>`;
           }).join('')}</div>`:''}
           ${hasSg?`<div class="hist-pf" style="background:var(--surface2);"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text2);margin-bottom:4px;">${T('vhistSeguimientoLabel')}</div><div style="font-size:12px;color:var(--text2);line-height:1.6;white-space:pre-wrap;">${h.sg}</div></div>`:''}
           ${hasPF?`<div class="hist-pf"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--madrid);margin-bottom:4px;">Reparación Petit Forestier</div><div style="font-size:12px;color:var(--text2);line-height:1.6;">${h.pf}</div></div>`:''}
@@ -3179,23 +3598,24 @@ function renderHistorico(sede) {
     let avS = '—';
     if(h.av && h.av.trim()) {
       const lines = h.av.split('\n').filter(l=>l.trim());
-      const realLines = lines.filter(l => isAveria(l.replace(/^[-·\s•]+/,'').trim()));
+      const realLines = lines.filter(l => isAveria(l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim()));
       if(!realLines.length) {
         avS = '<span class="tag tag-ok" style="font-size:11px;">✓ Sin averías</span>';
       } else {
         avS = realLines.map(l => {
-          const cl = l.replace(/^[-·\s•]+/,'').replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
+          const cl = l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
           const norm = cl.toLowerCase().trim();
           const k30 = norm.substring(0,30);
           const allP = HISTORIC.filter(x=>x.v==h.v&&x.sede===sede&&x.av&&x.av.trim()&&(h.dt?(x.dt||'')<h.dt:x.s<h.s)).sort((a,b)=>b.dt?a.dt < b.dt ? 1 : a.dt > b.dt ? -1 : 0:b.s-a.s);
           let pp=[]; for(const x of allP){if(x.pf&&x.pf.trim()&&x.pf.toLowerCase().includes(k30.substring(0,15)))break;pp.push(x);}
           let ear=null;
           pp.forEach(x=>x.av.split('\n').filter(y=>y.trim()).forEach(y=>{
-            const ln=y.replace(/^[-·\s•]+/,'').trim().toLowerCase().replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').trim();
+            const ln=y.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim().toLowerCase().replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').trim();
             if(ln.startsWith(k30)||k30.startsWith(ln.substring(0,30))){if(ear===null||x.s<ear)ear=x.s;}
           }));
-          if(ear!==null) return `<div style="color:#cc0000;font-weight:700;font-size:12px;">· ${cl} <em style="font-size:11px;font-weight:400;">(sem. ${ear})</em></div>`;
-          return `<div style="font-size:12px;">· ${cl}</div>`;
+          { const _m=avManual(l,h.v,sede,h.s,h.dt); if(_m!==undefined) ear=_m; }
+          if(ear!==null) return `<div style="color:#cc0000;font-weight:700;font-size:12px;">· ${cl}${avComHtml(l)} <em style="font-size:11px;font-weight:400;">(sem. ${ear})</em></div>`;
+          return `<div style="font-size:12px;">· ${cl}${avComHtml(l)}</div>`;
         }).join('');
       }
     }
@@ -3247,6 +3667,7 @@ function openAddModal(sede) {
     : today;
   document.getElementById('add-fecha').value = lastDate;
   document.getElementById('modal-add').classList.add('open');
+  avAyudaAbrir('add');
 }
 
 function saveEntry() {
@@ -3309,6 +3730,7 @@ function openEditModal(sede, v, dt) {
   document.getElementById('edit-seguimiento').value = e.sg||'';
   document.getElementById('edit-reporte').value = e.pf||'';
   document.getElementById('modal-edit').classList.add('open');
+  avAyudaAbrir('edit');
 }
 
 function saveEdit() {
@@ -3682,42 +4104,38 @@ function renderRecurrentes() {
       });
     if(hist.length<minW) return;
     const lineMap = new Map();
-    hist.forEach(h => {
+    const lastEntry = hist[0];
+    const SEP='\u0001';
+    // Se recorre de la más antigua a la más reciente para poder enlazar «sigue desde semana N»
+    [...hist].reverse().forEach(h => {
       h.av.split('\n').filter(l=>l.trim()).forEach(line => {
-        const norm = line.replace(/^[-·\s•]+/,'').trim().toLowerCase().replace(/\(desde (la )?semana \d+\)/g,'').replace(/\s+/g,' ').trim();
+        const norm = line.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim().toLowerCase().replace(/\(desde (la )?semana \d+\)/g,'').replace(/\s+/g,' ').trim();
         if(norm.length<8) return;
         const key30 = norm.substring(0,30);
+        const mk = avMarca(line);
+        const coincide = k => { const b=k.split(SEP)[0]; return b.startsWith(key30)||key30.startsWith(b.substring(0,30)); };
         let found = null;
-        lineMap.forEach((_,k)=>{ if(k.startsWith(key30)||key30.startsWith(k.substring(0,30))) found=k; });
-        const mk = found||norm;
-        if(!lineMap.has(mk)) lineMap.set(mk,[]);
-        lineMap.get(mk).push({week:h.s, full:line.replace(/^[-·\s•]+/,'').trim()});
+        if(mk && mk.tipo==='nueva') {
+          found = null; // siempre grupo nuevo
+        } else if(mk && mk.tipo==='sigue') {
+          lineMap.forEach((_,k)=>{ if(k.split(SEP)[1]===String(mk.desde) && coincide(k)) found=k; });
+          if(!found) lineMap.forEach((_,k)=>{ if(coincide(k)) found=k; });
+        } else {
+          lineMap.forEach((_,k)=>{ if(coincide(k)) found=k; });
+        }
+        const gk = found || (norm + SEP + (mk ? (mk.tipo==='nueva'?h.s:mk.desde) : ''));
+        if(!lineMap.has(gk)) lineMap.set(gk,[]);
+        lineMap.get(gk).push({week:h.s, full:line.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim(), last:h===lastEntry});
       });
     });
 
-    // Build latestNorms from the MOST RECENT entry by date (for pending check)
-    const lastEntry = hist[0];
-    const latestNorms = new Set();
-    if(lastEntry?.av) {
-      lastEntry.av.split('\n').filter(l=>l.trim()).forEach(line => {
-        const n = line.replace(/^[-·\s•]+/,'').trim().toLowerCase()
-          .replace(/\(desde (la )?semana \d+\)/g,'').replace(/\s+/g,' ').trim();
-        if(n.length>=8) latestNorms.add(n.substring(0,30));
-      });
-    }
-
     const vehFindings = [];
-    const seen = new Set();
     lineMap.forEach((occs) => {
       const weeks = [...new Set(occs.map(o=>o.week))].sort((a,b)=>b-a);
       if(weeks.length<minW) return;
-      const k = occs[0].full.substring(0,20);
-      if(seen.has(k)) return;
-      seen.add(k);
-      // Pendiente: el texto de la avería aparece en la entrada más reciente (por fecha)
-      const textNorm = occs[0].full.toLowerCase().replace(/\(desde (la )?semana \d+\)/g,'').replace(/\s+/g,' ').trim().substring(0,30);
-      const pending = Array.from(latestNorms).some(n => textNorm.startsWith(n) || n.startsWith(textNorm));
-      vehFindings.push({weeks, wc:weeks.length, text:occs[0].full, pending});
+      // Pendiente: la avería aparece en la entrada más reciente (por fecha)
+      const pending = occs.some(o=>o.last);
+      vehFindings.push({weeks, wc:weeks.length, text:occs[occs.length-1].full, pending});
     });
     if(!vehFindings.length) return;
     const veh = VEHICLES_RAW.find(vr=>vKey(vr.v)===vKey(vNum));
@@ -3857,7 +4275,7 @@ function renderRecurrentes() {
 
 // Función global: devuelve la semana más temprana donde aparece esta avería sin resolver, o null
 function computeRecurringSince(vNum, avLine, currentWeek, sedeCode) {
-  const norm = avLine.replace(/^[-·\s•]+/,'').trim().toLowerCase()
+  const norm = avLine.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim().toLowerCase()
     .replace(/\(des(de|de la) setmana \d+\)/gi,'')
     .replace(/\(desde (la )?semana \d+\)/gi,'').trim();
   if(norm.length < 6) return null;
@@ -3889,7 +4307,7 @@ function computeRecurringSince(vNum, avLine, currentWeek, sedeCode) {
     const sameWeek = (lastWeek === h.s);
 
     const hasIt = h.av && h.av.trim() && h.av.split('\n').some(x => {
-      const ln = x.replace(/^[-·\s•]+/,'').trim().toLowerCase()
+      const ln = x.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim().toLowerCase()
         .replace(/\(des(de|de la) setmana \d+\)/gi,'')
         .replace(/\(desde (la )?semana \d+\)/gi,'').trim();
       return ln.length >= 6 && (ln.startsWith(key30) || key30.startsWith(ln.substring(0,30)));
@@ -3981,7 +4399,7 @@ function renderInforme() {
   entries.forEach(e => {
     const dtFmt = e.dt ? new Date(e.dt+'T00:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
     const lines = e.av ? e.av.split('\n').filter(l=>l.trim()) : [];
-    const realLines = lines.filter(l => isAveria(l.replace(/^[-·\s•]+/,'').trim()));
+    const realLines = lines.filter(l => isAveria(l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim()));
     const hAv = realLines.length > 0;
 
     // Contenido averías con recurrencias
@@ -3990,15 +4408,16 @@ function renderInforme() {
       avHtml = `<span style="color:#2e7d32;font-size:12px;">✓ ${T('infSinAverias')}</span>`;
     } else {
       realLines.forEach(l => {
-        const cl = l.replace(/^[-·\s•]+/,'').replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
+        const cl = l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
         if(!isAveria(cl)) return;
-        const since = computeRecurringSince(e.v, cl, week, sede);
+        const _m = avManual(l, e.v, sede, week, e.dt);
+        const since = _m!==undefined ? _m : computeRecurringSince(e.v, cl, week, sede);
         const sinceLabel = since !== null
           ? ` <span style="font-size:11px;font-style:italic;">(${_lang==='ca'?'des de la setmana':'desde la semana'} ${since})</span>` : '';
         const color = since !== null ? '#cc0000' : '#1a1a1a';
         const bold  = since !== null ? 'font-weight:bold;' : '';
         avHtml += `<div style="font-size:12px;${bold}color:${color};display:flex;gap:5px;margin-bottom:2px;align-items:flex-start;">`;
-        avHtml += `<span style="flex-shrink:0;">•</span><span>${cl}${sinceLabel}</span></div>`;
+        avHtml += `<span style="flex-shrink:0;">•</span><span>${cl}${avComHtml(l)}${sinceLabel}</span></div>`;
       });
     }
 
@@ -4101,7 +4520,7 @@ function copyInforme() {
   entries.forEach(row => {
     const dtFmt = row.dt ? new Date(row.dt+'T12:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
     const lines = row.av ? row.av.split('\n').filter(l=>l.trim()) : [];
-    const realLines = lines.filter(l => isAveria(l.replace(/^[-·\s•]+/,'').trim()));
+    const realLines = lines.filter(l => isAveria(l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim()));
     const rowHasAv = realLines.length > 0;
     const rowBg = rowHasAv ? 'background-color:#fff8f0;' : 'background-color:#ffffff;';
     const CS = COL_STYLE + rowBg;
@@ -4112,14 +4531,15 @@ function copyInforme() {
       avCell = '<span style="color:#2e7d32;font-size:12px;">✓ Sin averías.</span>';
     } else {
       realLines.forEach(l => {
-        const cl = l.replace(/^[-·\s•]+/,'').replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
+        const cl = l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
         if(!isAveria(cl)) return;
-        const since = computeRecurringSince(row.v, cl, week, sede);
+        const _m = avManual(l, row.v, sede, week, row.dt);
+        const since = _m!==undefined ? _m : computeRecurringSince(row.v, cl, week, sede);
         const sinceLabel = since !== null
           ? ` <span style="font-size:11px;font-style:italic;">(desde la semana ${since})</span>` : '';
         const color = since !== null ? '#cc0000' : '#1a1a1a';
         const bold  = since !== null ? 'font-weight:bold;' : '';
-        avCell += `<div style="font-size:12px;${bold}color:${color};margin-bottom:2px;">• ${cl}${sinceLabel}</div>`;
+        avCell += `<div style="font-size:12px;${bold}color:${color};margin-bottom:2px;">• ${cl}${avComHtml(l)}${sinceLabel}</div>`;
       });
     }
 
@@ -4504,7 +4924,7 @@ async function exportToExcel() {
 
   // ── Recurring avería detection ──────────────────────────────────────────────
   function getEarliestRecurrence(vNum, sede, avLine, currentWeek) {
-    const clean = avLine.replace(/^[-·\s•]+/,'').trim();
+    const clean = avLine.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim();
     const norm = clean.toLowerCase().replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
     if(norm.length < 6) return null;
     const k30 = norm.substring(0,30);
@@ -4516,7 +4936,7 @@ async function exportToExcel() {
     }
     let earliest = null;
     prev.forEach(x=>x.av.split('\n').filter(y=>y.trim()).forEach(y=>{
-      const ln=y.replace(/^[-·\s•]+/,'').trim().toLowerCase().replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').trim();
+      const ln=y.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').trim().toLowerCase().replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').trim();
       if(ln.startsWith(k30)||k30.startsWith(ln.substring(0,30))){if(earliest===null||x.s<earliest)earliest=x.s;}
     }));
     return earliest;
@@ -4527,19 +4947,22 @@ async function exportToExcel() {
     const lines = r.av.split('\n').filter(l=>l.trim());
     const parts = [];
     lines.forEach((l, idx) => {
-      const cl = l.replace(/^[-·\s•]+/,'').replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
+      const cl = l.replace(/^[-·\s•]+/,'').replace(AV_MARKS_RE,'').replace(/\s*\([^)]*semana[^)]*\d+[^)]*\)/gi,'').replace(/\s*\([^)]*desde[^)]*\)/gi,'').trim();
       if(!cl) return;
       const prefix = idx > 0 ? '\n· ' : '· ';
       if(!isAveria(cl)) {
         parts.push({ text: prefix + cl, font:{name:CALIBRI, size:SZ, color:{argb:'FF2E7D32'}} });
         return;
       }
-      const ear = getEarliestRecurrence(r.v, sede, l, r.s);
+      const _m = avManual(l, r.v, sede, r.s, r.dt);
+      const ear = _m!==undefined ? _m : getEarliestRecurrence(r.v, sede, l, r.s);
       if(ear !== null) {
         parts.push({ text: prefix + cl, font:{name:CALIBRI, size:SZ, bold:true, color:{argb:'FFCC0000'}} });
+        if(avComentario(l)) parts.push({ text: ' — ' + avComentario(l), font:{name:CALIBRI, size:SZ, italic:true, color:{argb:'FFCC0000'}} });
         parts.push({ text: ` (desde sem. ${ear})`, font:{name:CALIBRI, size:SZ, bold:false, italic:true, color:{argb:'FFCC0000'}} });
       } else {
         parts.push({ text: prefix + cl, font:{name:CALIBRI, size:SZ, bold:true} });
+        if(avComentario(l)) parts.push({ text: ' — ' + avComentario(l), font:{name:CALIBRI, size:SZ, italic:true} });
       }
     });
     return parts.length ? { richText: parts } : null;
