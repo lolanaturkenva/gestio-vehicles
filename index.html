@@ -2999,6 +2999,8 @@ function avNorm(t){ return avLimpia(t).toLowerCase().replace(/\s+/g,' ').trim();
 // Para buscar sin acentos (la ñ y la ç se mantienen como letras distintas)
 const AV_AC={'á':'a','à':'a','â':'a','ä':'a','é':'e','è':'e','ê':'e','ë':'e','í':'i','ì':'i','î':'i','ï':'i','ó':'o','ò':'o','ô':'o','ö':'o','ú':'u','ù':'u','û':'u','ü':'u'};
 function avSinAc(t){ return String(t||'').toLowerCase().replace(/[áàâäéèêëíìîïóòôöúùûü]/g, c=>AV_AC[c]); }
+// Clave para juntar variantes de la misma avería: sin mayúsculas, acentos, espacios de más ni signos al final
+function avClave(t){ return avSinAc(avNorm(t)).replace(/[\s.,;:!¡?¿·\-]+$/,'').replace(/\s+/g,' ').trim(); }
 function avSan(t){ return String(t||'').replace(/\[/g,'(').replace(/\]/g,')').replace(/[\r\n]+/g,' ').trim(); }
 function avCtx(p){
   if(p==='add') return { v: parsePuerta(document.getElementById('add-vehiculo').value), sede: String(addSede||'').toUpperCase(),
@@ -3040,6 +3042,12 @@ function avSugerencias(st, q){
     lista = []; st.cuentas.forEach((o,k)=>lista.push({txt:o.txt, s:true, k, n:o.n})); // sin listado: todo el histórico
   }
   const qa = avSinAc(q);
+  // Juntar variantes (misma avClave): sale una sola, con el texto más repetido y las veces sumadas
+  const grupos = new Map();
+  lista.forEach(x=>{ const c=avClave(x.txt); const g=grupos.get(c);
+    if(!g) grupos.set(c, {...x, nMax:x.n});
+    else { if(x.n>g.nMax){ g.txt=x.txt; g.k=x.k; g.nMax=x.n; } g.n+=x.n; g.s = g.s||x.s; } });
+  lista = [...grupos.values()];
   const coincide = x => !q || (x.k!==q && qa.split(' ').every(w=>avSinAc(x.k).includes(w)));
   const ord = (a,b)=>b.n-a.n;
   let r = lista.filter(x=>x.s && coincide(x)).sort(ord);
@@ -3237,12 +3245,27 @@ function openAveriasLista(){
   base.forEach(a=>{ vistos.add(avNorm(a.t)); if(a.o) vistos.add(avNorm(a.o)); });
   const hoy = new Date().toISOString().slice(0,10);
   cuentas.forEach((o,k)=>{ if(!vistos.has(k)) _aveDraft.push({t:o.txt, t0:o.txt, s:false, f:hoy, o:'', n:o.n, nueva:true}); });
-  _aveDraft.sort((a,b)=>b.n-a.n);
+  _aveDraft = aveAgrupar(_aveDraft);
   document.getElementById('ave-search').value='';
   document.getElementById('ave-ver').value='';
   document.getElementById('ave-new').value='';
   renderAveriasLista();
   document.getElementById('modal-averias').classList.add('open');
+}
+// Junta en una fila las variantes de la misma avería (misma avClave del texto o del texto original).
+// La fila principal es la más repetida; las demás van en .vars y se guardan tal cual, con la marca de la principal.
+function aveAgrupar(flat){
+  flat.sort((a,b)=>b.n-a.n);
+  const porClave = new Map(), out = [];
+  flat.forEach(a=>{
+    const ks = [avClave(a.t)]; if(a.o) ks.push(avClave(a.o));
+    let g = null; ks.forEach(k=>{ if(!g && k && porClave.has(k)) g = porClave.get(k); });
+    if(!g){ g = {...a, vars:[]}; out.push(g); }
+    else { g.vars.push({t:a.t, s:a.s, f:a.f, o:a.o, nueva:a.nueva, n:a.n}); g.n += a.n; g.s = g.s || a.s; if(!a.nueva) g.nueva=false; }
+    ks.forEach(k=>{ if(k && !porClave.has(k)) porClave.set(k, g); });
+  });
+  out.sort((a,b)=>b.n-a.n);
+  return out;
 }
 function renderAveriasLista(){
   if(!_aveDraft) return;
@@ -3251,14 +3274,16 @@ function renderAveriasLista(){
   const filas = _aveDraft.map((a,i)=>({a,i})).filter(({a})=>{
     if(ver==='si' && !a.s) return false;
     if(ver==='no' && a.s) return false;
-    return !q || avSinAc(q).split(' ').every(w=>avSinAc(avNorm(a.t)).includes(w) || avSinAc(avNorm(a.o)).includes(w));
+    const txts = [a.t, a.o].concat((a.vars||[]).map(v=>v.t)).map(x=>avSinAc(avNorm(x)));
+    return !q || avSinAc(q).split(' ').every(w=>txts.some(x=>x.includes(w)));
   });
   const MAX=300;
   const tb=document.getElementById('ave-tbody');
   tb.innerHTML = filas.slice(0,MAX).map(({a,i})=>`<tr>
     <td style="text-align:center;"><input type="checkbox" ${a.s?'checked':''} onchange="_aveDraft[${i}].s=this.checked;aveContador()"></td>
     <td><input type="text" value="${avEsc(a.t)}" oninput="_aveDraft[${i}].t=this.value" style="width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font-size:12px;">
-      ${a.o||(a.t0!==a.t&&!a.nueva)?`<div style="font-size:10px;color:var(--text3);margin-top:2px;">Original: ${avEsc(a.o||a.t0)}</div>`:''}</td>
+      ${a.o||(a.t0!==a.t&&!a.nueva)?`<div style="font-size:10px;color:var(--text3);margin-top:2px;">Original: ${avEsc(a.o||a.t0)}</div>`:''}
+      ${a.vars&&a.vars.length?`<div style="font-size:10px;color:var(--text3);margin-top:2px;" title="${avEsc(a.vars.map(v=>v.t).join('\n'))}">+${a.vars.length} variante${a.vars.length>1?'s':''}: ${avEsc(a.vars.slice(0,3).map(v=>v.t).join(' · '))}${a.vars.length>3?' …':''}</div>`:''}</td>
     <td style="text-align:right;font-size:12px;">${a.n}</td>
     <td style="font-size:11px;color:var(--text3);white-space:nowrap;">${a.nueva?'<span class="tag tag-warn" style="font-size:10px;">nueva</span>':(a.f?fmtDate(a.f):'')}</td>
   </tr>`).join('') || `<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:14px;">No hay averías con ese filtro</td></tr>`;
@@ -3267,16 +3292,18 @@ function renderAveriasLista(){
 }
 function aveContador(){
   if(!_aveDraft) return;
-  document.getElementById('ave-cont').textContent = `${_aveDraft.filter(a=>a.s).length} de ${_aveDraft.length} salen al escribir`;
+  const nv = _aveDraft.reduce((t,a)=>t+(a.vars?a.vars.length:0),0);
+  document.getElementById('ave-cont').textContent = `${_aveDraft.filter(a=>a.s).length} de ${_aveDraft.length} salen al escribir` + (nv?` (${nv} variantes juntadas)`:'');
 }
 function addAveriaNueva(){
   const inp=document.getElementById('ave-new'); const t=avSan(avLimpia(inp.value));
   const err=document.getElementById('ave-new-err'); err.textContent='';
   if(t.length<3){ err.textContent='Escribe la avería'; return; }
   const k=avNorm(t);
-  const ya=_aveDraft.findIndex(a=>avNorm(a.t)===k || (a.o && avNorm(a.o)===k));
+  const kc=avClave(t);
+  const ya=_aveDraft.findIndex(a=>avNorm(a.t)===k || (a.o && avNorm(a.o)===k) || [a.t,a.o].concat((a.vars||[]).map(v=>v.t)).some(x=>x && avClave(x)===kc));
   if(ya>=0){ _aveDraft[ya].s=true; err.textContent='Ya estaba en el listado: la he marcado para que salga.'; }
-  else _aveDraft.unshift({t, t0:t, s:true, f:new Date().toISOString().slice(0,10), o:'', n:0, nueva:false});
+  else _aveDraft.unshift({t, t0:t, s:true, f:new Date().toISOString().slice(0,10), o:'', n:0, nueva:false, vars:[]});
   inp.value=''; document.getElementById('ave-search').value=t; document.getElementById('ave-ver').value='';
   renderAveriasLista();
 }
@@ -3287,6 +3314,7 @@ function saveAveriasLista(){
     const t=avSan(avLimpia(a.t)); if(!t) return;
     const o = a.o || (!a.nueva && a.t0 && avNorm(a.t0)!==avNorm(t) ? a.t0 : '');
     out.push({t, s:!!a.s, f:a.f||'', o});
+    (a.vars||[]).forEach(v=>{ const vt=avSan(avLimpia(v.t)); if(vt) out.push({t:vt, s:!!a.s, f:v.f||'', o:v.o||''}); });
   });
   aplicarAverias(out);
   _averiasDirty = true;
