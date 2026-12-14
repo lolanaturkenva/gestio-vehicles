@@ -1646,37 +1646,113 @@ let editIdx = null, editSede = null, addSede = null;
 
 
 // ── AUTH ──────────────────────────────────────────────────
-var APP_PASSWORD_HASH      = "ef485eb67ac89238a4fede745a0ae94c"; // admin
-var APP_PASSWORD_HASH_READ = "5d66b490c176207205c41d1ada40ab4c"; // solo lectura
+// Las contraseñas las comprueba el Apps Script en cada petición (pestaña Config).
+// En el navegador solo se guarda, mientras dura la sesión, la contraseña escrita.
 var _accessLevel = null;
+var _pwd = '';                 // contraseña de esta sesión (sessionStorage 'nk_pwd')
+var _appIniciada = false;      // initApp() ya se ha ejecutado
 var WORKER_URL = 'https://gestiodevehicles.lola-naturkenva.workers.dev';
 
-function _md5(str){function safeAdd(x,y){var l=(x&0xffff)+(y&0xffff);return(((x>>16)+(y>>16)+(l>>16))<<16)|(l&0xffff);}function bitRotateLeft(num,cnt){return(num<<cnt)|(num>>>(32-cnt));}function md5cmn(q,a,b,x,s,t){return safeAdd(bitRotateLeft(safeAdd(safeAdd(a,q),safeAdd(x,t)),s),b);}function md5ff(a,b,c,d,x,s,t){return md5cmn((b&c)|((~b)&d),a,b,x,s,t);}function md5gg(a,b,c,d,x,s,t){return md5cmn((b&d)|(c&(~d)),a,b,x,s,t);}function md5hh(a,b,c,d,x,s,t){return md5cmn(b^c^d,a,b,x,s,t);}function md5ii(a,b,c,d,x,s,t){return md5cmn(c^(b|(~d)),a,b,x,s,t);}function str2binl(s){var b=[];for(var i=0;i<s.length*8;i+=8)b[i>>5]|=(s.charCodeAt(i/8)&0xff)<<(i%32);return b;}function binl2hex(b){var h="0123456789abcdef",r="";for(var i=0;i<b.length*4;i++)r+=h[(b[i>>2]>>((i%4)*8+4))&0xf]+h[(b[i>>2]>>((i%4)*8))&0xf];return r;}function binlMD5(x,len){x[len>>5]|=0x80<<(len%32);x[(((len+64)>>>9)<<4)+14]=len;var a=1732584193,b=-271733879,c=-1732584194,d=271733878;for(var i=0;i<x.length;i+=16){var oa=a,ob=b,oc=c,od=d;a=md5ff(a,b,c,d,x[i],7,-680876936);d=md5ff(d,a,b,c,x[i+1],12,-389564586);c=md5ff(c,d,a,b,x[i+2],17,606105819);b=md5ff(b,c,d,a,x[i+3],22,-1044525330);a=md5ff(a,b,c,d,x[i+4],7,-176418897);d=md5ff(d,a,b,c,x[i+5],12,1200080426);c=md5ff(c,d,a,b,x[i+6],17,-1473231341);b=md5ff(b,c,d,a,x[i+7],22,-45705983);a=md5ff(a,b,c,d,x[i+8],7,1770035416);d=md5ff(d,a,b,c,x[i+9],12,-1958414417);c=md5ff(c,d,a,b,x[i+10],17,-42063);b=md5ff(b,c,d,a,x[i+11],22,-1990404162);a=md5ff(a,b,c,d,x[i+12],7,1804603682);d=md5ff(d,a,b,c,x[i+13],12,-40341101);c=md5ff(c,d,a,b,x[i+14],17,-1502002290);b=md5ff(b,c,d,a,x[i+15],22,1236535329);a=md5gg(a,b,c,d,x[i+1],5,-165796510);d=md5gg(d,a,b,c,x[i+6],9,-1069501632);c=md5gg(c,d,a,b,x[i+11],14,643717713);b=md5gg(b,c,d,a,x[i],20,-373897302);a=md5gg(a,b,c,d,x[i+5],5,-701558691);d=md5gg(d,a,b,c,x[i+10],9,38016083);c=md5gg(c,d,a,b,x[i+15],14,-660478335);b=md5gg(b,c,d,a,x[i+4],20,-405537848);a=md5gg(a,b,c,d,x[i+9],5,568446438);d=md5gg(d,a,b,c,x[i+14],9,-1019803690);c=md5gg(c,d,a,b,x[i+3],14,-187363961);b=md5gg(b,c,d,a,x[i+8],20,1163531501);a=md5gg(a,b,c,d,x[i+13],5,-1444681467);d=md5gg(d,a,b,c,x[i+2],9,-51403784);c=md5gg(c,d,a,b,x[i+7],14,1735328473);b=md5gg(b,c,d,a,x[i+12],20,-1926607734);a=md5hh(a,b,c,d,x[i+5],4,-378558);d=md5hh(d,a,b,c,x[i+8],11,-2022574463);c=md5hh(c,d,a,b,x[i+11],16,1839030562);b=md5hh(b,c,d,a,x[i+14],23,-35309556);a=md5hh(a,b,c,d,x[i+1],4,-1530992060);d=md5hh(d,a,b,c,x[i+4],11,1272893353);c=md5hh(c,d,a,b,x[i+7],16,-155497632);b=md5hh(b,c,d,a,x[i+10],23,-1094730640);a=md5hh(a,b,c,d,x[i+13],4,681279174);d=md5hh(d,a,b,c,x[i],11,-358537222);c=md5hh(c,d,a,b,x[i+3],16,-722521979);b=md5hh(b,c,d,a,x[i+6],23,76029189);a=md5hh(a,b,c,d,x[i+9],4,-640364487);d=md5hh(d,a,b,c,x[i+12],11,-421815835);c=md5hh(c,d,a,b,x[i+15],16,530742520);b=md5hh(b,c,d,a,x[i+2],23,-995338651);a=md5ii(a,b,c,d,x[i],6,-198630844);d=md5ii(d,a,b,c,x[i+7],10,1126891415);c=md5ii(c,d,a,b,x[i+14],15,-1416354905);b=md5ii(b,c,d,a,x[i+5],21,-57434055);a=md5ii(a,b,c,d,x[i+12],6,1700485571);d=md5ii(d,a,b,c,x[i+3],10,-1894986606);c=md5ii(c,d,a,b,x[i+10],15,-1051523);b=md5ii(b,c,d,a,x[i+1],21,-2054922799);a=md5ii(a,b,c,d,x[i+8],6,1873313359);d=md5ii(d,a,b,c,x[i+15],10,-30611744);c=md5ii(c,d,a,b,x[i+6],15,-1560198380);b=md5ii(b,c,d,a,x[i+13],21,1309151649);a=md5ii(a,b,c,d,x[i+4],6,-145523070);d=md5ii(d,a,b,c,x[i+11],10,-1120210379);c=md5ii(c,d,a,b,x[i+2],15,718787259);b=md5ii(b,c,d,a,x[i+9],21,-343485551);a=safeAdd(a,oa);b=safeAdd(b,ob);c=safeAdd(c,oc);d=safeAdd(d,od);}return[a,b,c,d];}return binl2hex(binlMD5(str2binl(str),str.length*8));}
+// Petición al servidor con la contraseña. Devuelve el JSON de respuesta.
+async function _peticion(obj, ms) {
+  const ctrl = new AbortController();
+  const tid  = setTimeout(() => ctrl.abort(), ms || 15000);
+  try {
+    const r = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ pwd: _pwd }, obj)),
+      signal: ctrl.signal
+    });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const t = await r.text();
+    let j = null;
+    try { j = JSON.parse(t); } catch(e) {}
+    if(!j || typeof j !== 'object') throw new Error('Respuesta inesperada del servidor');
+    return j;
+  } finally {
+    clearTimeout(tid);
+  }
+}
+function _esErrorClave(j) { return j && (j.error === 'PWD' || j.error === 'BLOQUEADO'); }
 
-function doLogin() {
-  const pwd = document.getElementById('login-pwd').value;
-  const hash = _md5(pwd);
+function _aplicarPerfil(perfil) {
+  const nivel = perfil === 'admin' ? 'admin' : 'readonly';
+  if(nivel === 'readonly' && _accessLevel !== 'readonly') applyReadonly();
+  _accessLevel = nivel;
+}
+
+function _mostrarLogin(msg) {
+  const scr = document.getElementById('login-screen');
+  if(scr) scr.style.display = '';
+  const errEl = document.getElementById('login-error');
+  if(errEl) errEl.textContent = msg || '';
+  setTimeout(function(){ var f=document.getElementById('login-pwd'); if(f){ f.value=''; f.focus(); } }, 100);
+}
+
+// El servidor ha rechazado la contraseña (cambiada o bloqueo): volver a pedirla sin
+// perder nada. Los cambios pendientes siguen en memoria y en este equipo.
+function _pedirContrasena(error) {
+  _pwd = '';
+  try { sessionStorage.removeItem('nk_pwd'); } catch(e){}
+  if(_loadRetryTimer) { clearTimeout(_loadRetryTimer); _loadRetryTimer = null; }
+  if(_saveRetryTimer) { clearTimeout(_saveRetryTimer); _saveRetryTimer = null; }
+  setSyncStatus('error', 'Sesión caducada — introduce la contraseña');
+  _mostrarLogin(error === 'BLOQUEADO'
+    ? 'Demasiados intentos fallidos. Espera 15 minutos.'
+    : 'Vuelve a introducir la contraseña.' + (hayCambiosSinSubir() ? ' Tus cambios pendientes se conservan.' : ''));
+}
+
+var _loginEnCurso = false;
+async function doLogin(pwdGuardada) {
+  if(_loginEnCurso) return;
   const errEl = document.getElementById('login-error');
   const inputEl = document.getElementById('login-pwd');
-  if(hash === APP_PASSWORD_HASH) {
-    _accessLevel = 'admin';
-    try { sessionStorage.setItem('nk_auth', 'admin'); } catch(e){}
-    try { localStorage.setItem('_nk_f5', 'admin|' + Date.now()); } catch(e){}
+  const btn = document.querySelector('.login-btn');
+  let pwd = (typeof pwdGuardada === 'string') ? pwdGuardada : inputEl.value;
+  if(!pwd) { try { pwd = sessionStorage.getItem('nk_pwd') || ''; } catch(e){} }
+  if(!pwd) { inputEl.focus(); return; }
+  _loginEnCurso = true;
+  if(btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+  errEl.textContent = 'Comprobando…';
+  let j = null, sinRed = false;
+  _pwd = pwd;
+  try { j = await _peticion({ accion: 'entrar' }); } catch(e) { sinRed = true; console.warn('Login:', e); }
+  _loginEnCurso = false;
+  if(btn) { btn.disabled = false; btn.style.opacity = ''; }
+
+  if(j && j.exito === true) {
+    try { sessionStorage.setItem('nk_pwd', pwd); } catch(e){}
+    _aplicarPerfil(j.perfil);
+    errEl.textContent = '';
+    inputEl.value = '';
     document.getElementById('login-screen').style.display = 'none';
-    initApp();
-  } else if(hash === APP_PASSWORD_HASH_READ) {
-    _accessLevel = 'readonly';
-    try { sessionStorage.setItem('nk_auth', 'readonly'); } catch(e){}
-    try { localStorage.setItem('_nk_f5', 'readonly|' + Date.now()); } catch(e){}
-    document.getElementById('login-screen').style.display = 'none';
-    applyReadonly();
-    initApp();
-  } else {
+    if(!_appIniciada) { _appIniciada = true; initApp(); return; }
+    // Vuelta a entrar en mitad de la sesión: subir lo pendiente o recargar
+    _saveRetryCount = 0; _loadRetryCount = 0;
+    if(hayCambiosSinSubir()) saveToSheets(); else loadFromSheets();
+    return;
+  }
+  _pwd = '';
+  if(sinRed) {
+    // Sin conexión: no se puede confirmar. Si venía de una sesión abierta, se
+    // conserva para reintentar con el botón Acceder sin volver a escribirla.
+    if(typeof pwdGuardada !== 'string') { try { sessionStorage.removeItem('nk_pwd'); } catch(e){} }
+    errEl.textContent = 'No se puede conectar con el servidor. Inténtalo de nuevo.';
+    return;
+  }
+  try { sessionStorage.removeItem('nk_pwd'); } catch(e){}
+  inputEl.value = '';
+  if(j && j.error === 'BLOQUEADO') {
+    errEl.textContent = 'Demasiados intentos fallidos. Espera 15 minutos.';
+  } else if(j && j.error === 'PWD') {
     errEl.textContent = 'Contraseña incorrecta';
     inputEl.classList.add('error');
-    inputEl.value = '';
-    setTimeout(() => { inputEl.classList.remove('error'); errEl.textContent = ''; inputEl.focus(); }, 1500);
+    setTimeout(() => { inputEl.classList.remove('error'); }, 1500);
+  } else {
+    errEl.textContent = 'Error del servidor: ' + ((j && j.error) || 'desconocido');
   }
+  inputEl.focus();
 }
 
 function applyReadonly() {
@@ -1876,6 +1952,7 @@ async function loadFromSheets(manual) {
     _initialLoadDone = true;
     return;
   }
+  if(!_pwd) return; // sin sesión confirmada no se pide nada al servidor
   // Cancelar reintentos/auto-refresh anteriores para evitar llamadas dobles
   if (_loadRetryTimer) { clearTimeout(_loadRetryTimer); _loadRetryTimer = null; }
 
@@ -1896,15 +1973,12 @@ async function loadFromSheets(manual) {
 
   setSyncStatus('syncing');
   try {
-    // Timeout de 15s con AbortController (evita que el fetch se quede colgado)
-    const ctrl = new AbortController();
-    const tid  = setTimeout(() => ctrl.abort(), 15000);
-    // Sin cache:'no-store' — igual que la app de dispositivos, solo ?t= como cache-buster
-    const r = await fetch(WORKER_URL + '?t=' + Date.now(), { signal: ctrl.signal });
-    clearTimeout(tid);
-    if(!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    if(data.error) throw new Error(data.error);
+    // Lectura por POST con la contraseña (timeout de 15 s dentro de _peticion)
+    const resp = await _peticion({ accion: 'leer' });
+    if(_esErrorClave(resp)) { _pedirContrasena(resp.error); return; } // no se reintenta
+    if(resp.exito !== true || !resp.datos) throw new Error(resp.error || 'Respuesta sin datos');
+    _aplicarPerfil(resp.perfil);
+    const data = resp.datos;
 
     const workerHasData = (data.bcn && data.bcn.length > 0) ||
                           (data.mad && data.mad.length > 0) ||
@@ -1942,6 +2016,8 @@ async function loadFromSheets(manual) {
 
 function saveToSheets() {
   if(!isScriptConfigured()) return;
+  if(_accessLevel !== 'admin') return; // solo lectura: nunca se intenta guardar
+  if(!_pwd) { _saveDirty = true; return; } // sin sesión: queda pendiente hasta volver a entrar
   if(!_initialLoadDone) { _pendingSave = true; return; }
   // Un solo POST en vuelo a la vez; si llega otro cambio mientras tanto, se encola
   if(_saveInFlight) { _saveQueued = true; return; }
@@ -1964,14 +2040,10 @@ function saveToSheets() {
 
   setSyncStatus('saving');
   _saveInFlight = true;
-  fetch(WORKER_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  })
-    .then(function(r) { return r.text(); })
-    .then(function(t) {
-      if(t === 'OK' || t.includes('ok') || t.includes('OK')) {
+  _saveDirty = true; // hasta que el servidor confirme
+  _peticion(payload, 60000)
+    .then(function(j) {
+      if(j.exito === true) {
         extraEntries.bcn = cleanBcn;
         extraEntries.mad = cleanMad;
         incidencias = cleanInc;
@@ -1984,8 +2056,12 @@ function saveToSheets() {
         _destDirty = false;
         _saveDirty = false;
         setSyncStatus('ok');
+      } else if(_esErrorClave(j)) {
+        _pedirContrasena(j.error); // no se reintenta; los cambios siguen pendientes
+      } else if(j.error === 'SOLO_LECTURA') {
+        setSyncStatus('error', 'Perfil de solo lectura: no se guarda');
       } else {
-        console.warn('Worker respuesta inesperada:', t);
+        console.warn('Worker respuesta inesperada:', j);
         _programarReintentoSave('El servidor respondió algo inesperado');
       }
     })
@@ -2016,7 +2092,7 @@ function _programarReintentoSave(motivo) {
 // Cuando el equipo recupera la red, subir primero lo pendiente y si no hay nada,
 // refrescar desde el servidor.
 window.addEventListener('online', function() {
-  if(!isScriptConfigured()) return;
+  if(!isScriptConfigured() || !_pwd) return;
   if(hayCambiosSinSubir()) {
     if(_saveRetryTimer) { clearTimeout(_saveRetryTimer); _saveRetryTimer = null; }
     _saveRetryCount = 0;
@@ -2080,35 +2156,15 @@ function initApp() {
 
 
 window.addEventListener('load', function() {
-  // Sesión en sessionStorage — se pierde al cerrar el navegador (comportamiento deseado)
-  let storedAuth = '';
-  try { storedAuth = sessionStorage.getItem('nk_auth') || ''; } catch(e){}
-
-  // F5 fallback: si sessionStorage fue limpiado en el F5 (comportamiento no estándar
-  // en file:// o Firefox estricto), recuperar desde el marcador de 30 s
-  if(!storedAuth) {
-    try {
-      const f5 = localStorage.getItem('_nk_f5') || '';
-      localStorage.removeItem('_nk_f5'); // limpiar siempre
-      if(f5) {
-        const parts = f5.split('|');
-        const lvl = parts[0], ts = parseInt(parts[1] || '0');
-        // Solo válido si el reload ocurrió hace < 30 segundos (= F5, no cierre real)
-        if((lvl === 'admin' || lvl === 'readonly') && Date.now() - ts < 30000) {
-          storedAuth = lvl;
-          try { sessionStorage.setItem('nk_auth', storedAuth); } catch(e){}
-        }
-      }
-    } catch(e){}
-  }
-
-  if(storedAuth === 'admin' || storedAuth === 'readonly') {
-    _accessLevel = storedAuth;
-    if(storedAuth === 'readonly') applyReadonly();
-    document.getElementById('login-screen').style.display = 'none';
-    // Renovar el marcador F5 mientras la sesión sigue activa
-    try { localStorage.setItem('_nk_f5', storedAuth + '|' + Date.now()); } catch(e){}
-    initApp();
+  // Restos de versiones anteriores: ya no se usan
+  try { localStorage.removeItem('_nk_f5'); } catch(e){}
+  try { sessionStorage.removeItem('nk_auth'); } catch(e){}
+  // Si esta pestaña ya tenía sesión (p. ej. tras F5), se vuelve a confirmar con el
+  // servidor antes de enseñar nada. Mientras tanto sigue la pantalla de contraseña.
+  let guardada = '';
+  try { guardada = sessionStorage.getItem('nk_pwd') || ''; } catch(e){}
+  if(guardada) {
+    doLogin(guardada);
   } else {
     setTimeout(function(){var f=document.getElementById('login-pwd');if(f){f.value='';f.focus();}},100);
   }
